@@ -10,7 +10,7 @@ using TMPro;
 
 namespace WeaponRangeHud
 {
-    [BepInPlugin(Id, "Weapon Range HUD", "0.2.0")]
+    [BepInPlugin(Id, "Weapon Range HUD", "0.2.1")]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Id = "com.jwolf.nuclearoption.weaponrangehud";
@@ -25,8 +25,8 @@ namespace WeaponRangeHud
             ShowInfo = Config.Bind("HUD", "Enabled", true, "Show selected weapon statistics.");
             ShowRange = Config.Bind("HUD", "ShowRange", true, "Show min/max range and NEZ in km; use the game's live calculation when available.");
             ShowArm = Config.Bind("HUD", "ShowArmDelay", true, "Show configured arming delay, not a live countdown.");
-            OffsetX = Config.Bind("HUD", "OffsetX", 0f, "Horizontal offset from weapon name, in HUD canvas units.");
-            OffsetY = Config.Bind("HUD", "OffsetY", -28f, "Vertical offset from weapon name, in HUD canvas units.");
+            OffsetX = Config.Bind("Layout", "OffsetX", 0f, "Horizontal adjustment from the weapon panel center.");
+            OffsetY = Config.Bind("Layout", "OffsetY", 0f, "Vertical adjustment within the added stats area.");
             harmony = new Harmony(Id);
             try
             {
@@ -66,6 +66,7 @@ namespace WeaponRangeHud
         private static readonly FieldInfo NameField = AccessTools.Field(typeof(WeaponStatus), "nameText");
         private WeaponStatus indicator;
         private TextMeshProUGUI label;
+        private HudPanelLayout layout;
         private WeaponInfo lastInfo;
         private string arm = "N/A";
         private float nextStatsRefresh;
@@ -86,6 +87,7 @@ namespace WeaponRangeHud
             {
                 failed = true;
                 if (label) label.enabled = false;
+                layout?.Restore();
                 Plugin.Instance.Report(ex);
             }
         }
@@ -98,23 +100,25 @@ namespace WeaponRangeHud
             var info = station?.WeaponInfo;
             bool visible = plugin.ShowInfo.Value && source && source.isActiveAndEnabled
                 && info && !info.hideInDisplay && (plugin.ShowRange.Value || plugin.ShowArm.Value);
-            if (!visible) { if (label) label.enabled = false; return; }
+            if (!visible) { if (label) label.enabled = false; layout?.Restore(); return; }
 
             if (!label)
             {
+                layout = new HudPanelLayout(indicator);
                 // Create only a text object; never clone HUD scripts or event handlers.
                 var go = new GameObject("WeaponRangeHud.Stats", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-                go.transform.SetParent(source.transform, false);
+                go.transform.SetParent(layout.Weapon, false);
                 label = go.GetComponent<TextMeshProUGUI>();
                 label.raycastTarget = false;
                 label.richText = false;
                 label.enableWordWrapping = false;
-                label.overflowMode = TextOverflowModes.Overflow;
-                label.alignment = TextAlignmentOptions.TopLeft;
+                label.overflowMode = TextOverflowModes.Truncate;
+                label.alignment = TextAlignmentOptions.Top;
+                label.enableAutoSizing = true;
                 var rect = label.rectTransform;
-                rect.anchorMin = rect.anchorMax = new Vector2(0, 1);
-                rect.pivot = new Vector2(0, 1);
-                rect.sizeDelta = new Vector2(650, 80);
+                rect.anchorMin = new Vector2(0, 1);
+                rect.anchorMax = new Vector2(1, 1);
+                rect.pivot = new Vector2(0.5f, 1);
             }
             if (lastInfo != info || Time.unscaledTime >= nextStatsRefresh)
             {
@@ -125,9 +129,16 @@ namespace WeaponRangeHud
             label.font = source.font;
             label.fontSharedMaterial = source.fontSharedMaterial;
             label.fontSize = source.fontSize;
+            label.fontSizeMax = source.fontSize;
+            label.fontSizeMin = source.fontSize * 0.6f;
             label.fontStyle = source.fontStyle;
             label.color = source.color;
-            label.rectTransform.anchoredPosition = new Vector2(plugin.OffsetX.Value, plugin.OffsetY.Value);
+            int lines = (plugin.ShowRange.Value ? 2 : 0) + (plugin.ShowArm.Value ? 1 : 0);
+            float padding = source.fontSize * 0.3f;
+            float height = source.fontSize * 1.5f * lines + padding * 2;
+            layout.Apply(height, label.rectTransform);
+            label.rectTransform.sizeDelta = new Vector2(-padding * 2, height - padding * 2);
+            label.rectTransform.anchoredPosition = new Vector2(plugin.OffsetX.Value, -layout.OriginalHeight - padding + plugin.OffsetY.Value);
             string text = (plugin.ShowRange.Value ? RangeText(station, info) : "")
                 + (plugin.ShowRange.Value && plugin.ShowArm.Value ? "\n" : "")
                 + (plugin.ShowArm.Value ? "ARM DELAY " + arm : "");
@@ -149,11 +160,11 @@ namespace WeaponRangeHud
         private static string RangeText(WeaponStation station, WeaponInfo info)
         {
             if (LiveRanges.TryGet(station, out float min, out float max, out float nez))
-                return "RNG (live) MIN " + Distance(min, true) + "  MAX " + Distance(max)
-                    + "  NEZ " + Distance(nez, true);
+                return "MIN " + Distance(min, true) + "  MAX " + Distance(max)
+                    + "\nNEZ " + Distance(nez, true) + " (live)";
             // Read current definitions even while the same weapon remains selected.
-            return "RNG (nom.) MIN " + Distance(info.targetRequirements.minRange, true)
-                + "  MAX " + Distance(info.targetRequirements.maxRange) + "  NEZ N/A";
+            return "MIN " + Distance(info.targetRequirements.minRange, true)
+                + "  MAX " + Distance(info.targetRequirements.maxRange) + "\nNEZ N/A (nom.)";
         }
 
         private static string ReadArmDelay(WeaponInfo info)
@@ -183,7 +194,7 @@ namespace WeaponRangeHud
             return "N/A";
         }
 
-        private void OnDisable() { if (label) label.enabled = false; }
-        private void OnDestroy() { if (label) Destroy(label.gameObject); }
+        private void OnDisable() { if (label) label.enabled = false; layout?.Restore(); }
+        private void OnDestroy() { layout?.Restore(); if (label) Destroy(label.gameObject); }
     }
 }
