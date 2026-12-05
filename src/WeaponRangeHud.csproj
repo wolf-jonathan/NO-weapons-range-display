@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <AssemblyName>WeaponRangeHud</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <LangVersion>latest</LangVersion>
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
     <GamePath Condition="'$(GamePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option</GamePath>
@@ -13,5 +13,6 @@
     <Reference Include="$(GamePath)\BepInEx\core\BepInEx.dll"><Private>false</Private></Reference>
     <Reference Include="$(GamePath)\BepInEx\core\0Harmony.dll"><Private>false</Private></Reference>
     <Reference Include="$(GamePath)\NuclearOption_Data\Managed\netstandard.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GamePath)\NuclearOption_Data\Managed\Unity.TextMeshPro.dll"><Private>false</Private></Reference>
   </ItemGroup>
 </Project>

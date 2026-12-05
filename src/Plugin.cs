@@ -6,10 +6,11 @@ using BepInEx.Configuration;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 namespace WeaponRangeHud
 {
-    [BepInPlugin(Id, "Weapon Range HUD", "0.1.0")]
+    [BepInPlugin(Id, "Weapon Range HUD", "0.1.1")]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Id = "com.jwolf.nuclearoption.weaponrangehud";
@@ -36,6 +37,7 @@ namespace WeaponRangeHud
         }
 
         internal void Report(Exception ex) => Logger.LogError(ex);
+        internal void ReportOverlay(string message) => Logger.LogInfo(message);
 
         private void OnDestroy()
         {
@@ -46,10 +48,10 @@ namespace WeaponRangeHud
         }
     }
 
-    [HarmonyPatch(typeof(WeaponIndicator), "Refresh")]
-    internal static class WeaponIndicatorPatch
+    [HarmonyPatch(typeof(WeaponStatus), "SetCurrentStation")]
+    internal static class WeaponStatusPatch
     {
-        private static void Postfix(WeaponIndicator __instance)
+        private static void Postfix(WeaponStatus __instance)
         {
             if (Plugin.Instance == null) return;
             if (!__instance.GetComponent<WeaponOverlay>())
@@ -59,15 +61,20 @@ namespace WeaponRangeHud
 
     public sealed class WeaponOverlay : MonoBehaviour
     {
-        private static readonly FieldInfo AircraftField = AccessTools.Field(typeof(WeaponIndicator), "aircraft");
-        private static readonly FieldInfo NameField = AccessTools.Field(typeof(WeaponIndicator), "weaponName");
-        private WeaponIndicator indicator;
-        private Text label;
+        private static readonly FieldInfo StationField = AccessTools.Field(typeof(WeaponStatus), "weaponStation");
+        private static readonly FieldInfo NameField = AccessTools.Field(typeof(WeaponStatus), "nameText");
+        private WeaponStatus indicator;
+        private TextMeshProUGUI label;
         private WeaponInfo lastInfo;
         private string range = "N/A", arm = "N/A";
         private bool failed;
+        private bool reported;
 
-        private void Awake() => indicator = GetComponent<WeaponIndicator>();
+        private void Awake()
+        {
+            indicator = GetComponent<WeaponStatus>();
+            Plugin.Instance.ReportOverlay("Attached weapon stats to WeaponStatus.");
+        }
 
         private void LateUpdate()
         {
@@ -84,24 +91,24 @@ namespace WeaponRangeHud
         private void Refresh()
         {
             var plugin = Plugin.Instance;
-            var aircraft = (Aircraft)AircraftField.GetValue(indicator);
-            var source = (Text)NameField.GetValue(indicator);
-            var info = aircraft ? aircraft.weaponManager?.currentWeaponStation?.WeaponInfo : null;
-            bool visible = plugin.ShowInfo.Value && PlayerSettings.hudWeapons && source && source.isActiveAndEnabled
+            var station = (WeaponStation)StationField.GetValue(indicator);
+            var source = (TextMeshProUGUI)NameField.GetValue(indicator);
+            var info = station?.WeaponInfo;
+            bool visible = plugin.ShowInfo.Value && source && source.isActiveAndEnabled
                 && info && !info.hideInDisplay && (plugin.ShowRange.Value || plugin.ShowArm.Value);
             if (!visible) { if (label) label.enabled = false; return; }
 
             if (!label)
             {
                 // Create only a text object; never clone HUD scripts or event handlers.
-                var go = new GameObject("WeaponRangeHud.Stats", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+                var go = new GameObject("WeaponRangeHud.Stats", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
                 go.transform.SetParent(source.transform, false);
-                label = go.GetComponent<Text>();
+                label = go.GetComponent<TextMeshProUGUI>();
                 label.raycastTarget = false;
-                label.supportRichText = false;
-                label.horizontalOverflow = HorizontalWrapMode.Overflow;
-                label.verticalOverflow = VerticalWrapMode.Overflow;
-                label.alignment = TextAnchor.UpperLeft;
+                label.richText = false;
+                label.enableWordWrapping = false;
+                label.overflowMode = TextOverflowModes.Overflow;
+                label.alignment = TextAlignmentOptions.TopLeft;
                 var rect = label.rectTransform;
                 rect.anchorMin = rect.anchorMax = new Vector2(0, 1);
                 rect.pivot = new Vector2(0, 1);
@@ -115,6 +122,7 @@ namespace WeaponRangeHud
                 arm = ReadArmDelay(info);
             }
             label.font = source.font;
+            label.fontSharedMaterial = source.fontSharedMaterial;
             label.fontSize = source.fontSize;
             label.fontStyle = source.fontStyle;
             label.color = source.color;
@@ -124,6 +132,11 @@ namespace WeaponRangeHud
                 + (plugin.ShowArm.Value ? "ARM DELAY " + arm : "");
             if (label.text != text) label.text = text;
             label.enabled = true;
+            if (!reported)
+            {
+                reported = true;
+                plugin.ReportOverlay("Weapon stats label populated: " + text);
+            }
         }
 
         private static bool Valid(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
