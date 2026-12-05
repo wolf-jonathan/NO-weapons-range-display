@@ -10,7 +10,7 @@ using TMPro;
 
 namespace WeaponRangeHud
 {
-    [BepInPlugin(Id, "Weapon Range HUD", "0.1.1")]
+    [BepInPlugin(Id, "Weapon Range HUD", "0.2.0")]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Id = "com.jwolf.nuclearoption.weaponrangehud";
@@ -23,7 +23,7 @@ namespace WeaponRangeHud
         {
             Instance = this;
             ShowInfo = Config.Bind("HUD", "Enabled", true, "Show selected weapon statistics.");
-            ShowRange = Config.Bind("HUD", "ShowRange", true, "Show nominal targeting range in km.");
+            ShowRange = Config.Bind("HUD", "ShowRange", true, "Show min/max range and NEZ in km; use the game's live calculation when available.");
             ShowArm = Config.Bind("HUD", "ShowArmDelay", true, "Show configured arming delay, not a live countdown.");
             OffsetX = Config.Bind("HUD", "OffsetX", 0f, "Horizontal offset from weapon name, in HUD canvas units.");
             OffsetY = Config.Bind("HUD", "OffsetY", -28f, "Vertical offset from weapon name, in HUD canvas units.");
@@ -41,6 +41,7 @@ namespace WeaponRangeHud
 
         private void OnDestroy()
         {
+            LiveRanges.Clear();
             harmony?.UnpatchSelf();
             foreach (var overlay in Resources.FindObjectsOfTypeAll<WeaponOverlay>())
                 Destroy(overlay);
@@ -66,7 +67,8 @@ namespace WeaponRangeHud
         private WeaponStatus indicator;
         private TextMeshProUGUI label;
         private WeaponInfo lastInfo;
-        private string range = "N/A", arm = "N/A";
+        private string arm = "N/A";
+        private float nextStatsRefresh;
         private bool failed;
         private bool reported;
 
@@ -112,14 +114,13 @@ namespace WeaponRangeHud
                 var rect = label.rectTransform;
                 rect.anchorMin = rect.anchorMax = new Vector2(0, 1);
                 rect.pivot = new Vector2(0, 1);
-                rect.sizeDelta = new Vector2(650, 40);
+                rect.sizeDelta = new Vector2(650, 80);
             }
-            if (lastInfo != info)
+            if (lastInfo != info || Time.unscaledTime >= nextStatsRefresh)
             {
                 lastInfo = info;
-                float maxRange = info.targetRequirements.maxRange;
-                range = Valid(maxRange) && maxRange > 0 ? (maxRange / 1000f).ToString("0.##", CultureInfo.InvariantCulture) + " km" : "N/A";
                 arm = ReadArmDelay(info);
+                nextStatsRefresh = Time.unscaledTime + 1f;
             }
             label.font = source.font;
             label.fontSharedMaterial = source.fontSharedMaterial;
@@ -127,8 +128,8 @@ namespace WeaponRangeHud
             label.fontStyle = source.fontStyle;
             label.color = source.color;
             label.rectTransform.anchoredPosition = new Vector2(plugin.OffsetX.Value, plugin.OffsetY.Value);
-            string text = (plugin.ShowRange.Value ? "RNG (nom.) " + range : "")
-                + (plugin.ShowRange.Value && plugin.ShowArm.Value ? "   " : "")
+            string text = (plugin.ShowRange.Value ? RangeText(station, info) : "")
+                + (plugin.ShowRange.Value && plugin.ShowArm.Value ? "\n" : "")
                 + (plugin.ShowArm.Value ? "ARM DELAY " + arm : "");
             if (label.text != text) label.text = text;
             label.enabled = true;
@@ -140,6 +141,20 @@ namespace WeaponRangeHud
         }
 
         private static bool Valid(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+
+        private static string Distance(float meters, bool allowZero = false)
+            => Valid(meters) && (meters > 0 || (allowZero && meters == 0))
+                ? (meters / 1000f).ToString("0.##", CultureInfo.InvariantCulture) + " km" : "N/A";
+
+        private static string RangeText(WeaponStation station, WeaponInfo info)
+        {
+            if (LiveRanges.TryGet(station, out float min, out float max, out float nez))
+                return "RNG (live) MIN " + Distance(min, true) + "  MAX " + Distance(max)
+                    + "  NEZ " + Distance(nez, true);
+            // Read current definitions even while the same weapon remains selected.
+            return "RNG (nom.) MIN " + Distance(info.targetRequirements.minRange, true)
+                + "  MAX " + Distance(info.targetRequirements.maxRange) + "  NEZ N/A";
+        }
 
         private static string ReadArmDelay(WeaponInfo info)
         {
