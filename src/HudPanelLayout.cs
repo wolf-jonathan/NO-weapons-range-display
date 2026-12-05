@@ -24,7 +24,7 @@ namespace WeaponRangeHud
                 throw new InvalidOperationException("Weapon HUD layout: weapon name is outside the weapon panel.");
         }
 
-        internal void Apply(RectTransform stats, int lines, float offsetX, float offsetY)
+        internal void Apply(RectTransform stats, int lines, float offsetX, float offsetY, float nameOffsetY)
         {
             if (!moved)
             {
@@ -48,9 +48,11 @@ namespace WeaponRangeHud
                 iconRect.position += Vector2.Scale(oldSize - iconRect.size, icon.rectTransform.pivot);
             }
             var iconBounds = InPanel(icon.transform, iconRect.min, iconRect.max);
-            var shift = Weapon.TransformVector(new Vector3(iconBounds.center.x - originalName.center.x,
-                LayoutMath.NameShift(iconBounds.min.y, iconBounds.max.y, originalName.min.y,
-                    originalName.max.y, Weapon.rect.yMin, Weapon.rect.yMax, padding) - name.fontSize * 0.2f, 0));
+            float nameShift = LayoutMath.NameShift(iconBounds.min.y, iconBounds.max.y, originalName.min.y,
+                originalName.max.y, Weapon.rect.yMin, Weapon.rect.yMax, padding) - name.fontSize * 0.2f + nameOffsetY;
+            nameShift = Mathf.Clamp(nameShift, Weapon.rect.yMin + padding - originalName.min.y,
+                Weapon.rect.yMax - padding - originalName.max.y);
+            var shift = Weapon.TransformVector(new Vector3(iconBounds.center.x - originalName.center.x, nameShift, 0));
             name.rectTransform.anchoredPosition = originalPosition
                 + (Vector2)name.rectTransform.parent.InverseTransformVector(shift);
             name.ForceMeshUpdate();

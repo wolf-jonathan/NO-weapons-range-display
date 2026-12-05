@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.9
+
+- Remove NEZ and its calculation hooks from the overlay.
+- Expose live configuration-manager sliders for font scale, stats position, and weapon-name position, alongside existing display toggles.
+
 ## 0.2.8
 
 - Keep MAX fixed to the selected weapon's configured nominal targeting limit.

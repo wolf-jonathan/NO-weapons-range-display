@@ -4,9 +4,8 @@ A BepInEx 5 mod for Nuclear Option that displays weapon range and arming informa
 
 ## Features
 
-- Minimum range, maximum range, and no-escape zone (NEZ).
+- Minimum and maximum targeting range.
 - Stable configured MIN/MAX targeting limits from weapon definitions.
-- Live NEZ estimates from the game's own calculation.
 - Configured arming delay for supported weapons.
 - Weapon name centered above the icon, with compact statistics below it inside the original weapon box.
 
@@ -61,7 +60,6 @@ Launch through Steam and enter a flight. Check `BepInEx\LogOutput.log` for the p
 | --- | --- |
 | MIN | Configured minimum targeting range from the current weapon definition. |
 | MAX | Configured nominal maximum targeting range from the current weapon definition. |
-| NEZ | The game's no-escape range estimate for current targeting conditions. |
 | ARM | Configured arming delay after spawn for a supported seeker or guidance component. |
 | -- / N/A | A value is unavailable or unsupported. |
 
@@ -69,11 +67,11 @@ All distances use kilometers; arming delay uses seconds.
 
 MIN/MAX stay fixed for the selected weapon as targeting and flight conditions change. They are read from current game definitions, so balance updates still appear without a hardcoded table. MAX is a nominal targeting limit, not a guaranteed usable engagement range or a physical flight-distance estimate. There is no alternate calculated MAX or L/N marker.
 
-NEZ remains dynamic and uses the game's calculation for current launch and target conditions. It shows `--` until a matching calculation exists. With multiple targets, it mirrors the game's aggregate HUD result. NEZ and nominal MAX are different measures and need not agree. A shared `km` suffix applies to all three range numbers.
+NEZ is intentionally omitted because the game already displays it. A shared `km` suffix applies to MIN and MAX.
 
 Arming delay is not a countdown or a guarantee that the weapon is armed. The asterisk indicates that additional conditions, such as altitude or seeker logic, may apply.
 
-Weapon values and ballistics formulas are read from the game rather than maintained in hardcoded tables. Stat changes appear in subsequent reads or calculations. Game API changes can still require a mod update.
+Weapon values are read from the game rather than maintained in hardcoded tables. Stat changes appear in subsequent reads or calculations. Game API changes can still require a mod update.
 
 ## Configuration
 
@@ -82,14 +80,18 @@ After the first launch, locate the Weapon Range HUD configuration file in `BepIn
 | Section | Setting | Purpose |
 | --- | --- | --- |
 | HUD | Enabled | Toggle the overlay. |
-| HUD | ShowRange | Toggle MIN/MAX/NEZ. |
+| HUD | ShowRange | Toggle MIN/MAX. |
 | HUD | ShowArmDelay | Toggle arming delay. |
 | Layout | OffsetX | Horizontal adjustment from the weapon-panel center. |
 | Layout | OffsetY | Upward adjustment inside the available statistics area. |
+| Layout | FontScale | Stats font scale, 0.3-1.0 relative to the weapon name. |
+| Layout | NameOffsetY | Additional weapon-name vertical offset, -20 to +20 HUD units. |
+
+Install the Mono/BepInEx 5 version of [BepInEx Configuration Manager](https://github.com/BepInEx/BepInEx.ConfigurationManager), press **F1** (default), and expand **Weapon Range HUD**. Toggles and sliders apply immediately; no restart is needed. Configuration Manager is optional: the same settings remain editable in the config file.
 
 Both layout offsets default to zero. Close the game before editing the file, or use a compatible BepInEx configuration manager.
 
-Weapon, countermeasure, and capacitor boxes retain their original sizes and positions. The weapon name mirrors above the icon's center with a small downward inset and returns when the overlay hides or unloads. Using the icon center avoids relying on transparent padding at the sprite's edges. Range statistics use the lower area beneath the icon, at most 95% of the weapon-name font size, and shrink to fit. MIN, MAX, NEZ, and ARM share one centered line and the same font size; the whole line shrinks together to fit. Offsets are clamped to keep the statistics within the box. Legacy offsets under `[HUD]` are unused.
+Weapon, countermeasure, and capacitor boxes retain their original sizes and positions. The weapon name mirrors above the icon's center with a small downward inset and returns when the overlay hides or unloads. Using the icon center avoids relying on transparent padding at the sprite's edges. Range statistics use the lower area beneath the icon, 95% of the weapon-name font size by default (configurable up to 100%), and shrink to fit. MIN, MAX, and ARM share one centered line and the same font size; the whole line shrinks together to fit. Offsets are clamped to keep the statistics within the box. Legacy offsets under `[HUD]` are unused.
 
 ## Build and validate
 
@@ -117,7 +119,7 @@ Run `dotnet run --project tests\LayoutChecks` to check layout math with padded i
 
 The plugin targets BepInEx 5 and .NET Framework 4.7.2. In-game placement, numerical behavior, multiplayer compatibility, and interactions with other HUD mods require testing; a successful build alone does not establish compatibility.
 
-The HUD attaches through `WeaponStatus.SetCurrentStation`. Live ranges are observed after `HUDMissileState.CalcWeaponRange`; the plugin does not run a second ballistic simulation.
+The HUD attaches through `WeaponStatus.SetCurrentStation`. The overlay reads weapon definitions without patching missile range calculations.
 
 Supported arming-delay components include `ARHSeeker`, `SARHSeeker`, `OpticalSeeker`, `OpticalSeekerBomb`, and `BallisticMissileGuidance`. Unsupported arming schemes display N/A.
 

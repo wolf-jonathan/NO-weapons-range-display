@@ -23,18 +23,17 @@ Build and assembly checks do not establish correct Unity rendering or serialized
 
 ## Range and arming data
 
-1. Select a missile with ammunition but no target. Expect configured MIN/MAX and NEZ `--`, with no L/N marker.
-2. Select a known target. Confirm MIN/MAX remain unchanged while NEZ becomes available after the next calculation. For AIR-2 Genie, verify MAX remains the weapon definition's nominal limit rather than switching to calculated reach.
-3. Change launch speed, altitude, and target conditions. Confirm MAX stays fixed and NEZ follows subsequent game calculations.
-4. Remove targets, exhaust ammunition, or switch stations, including stations using the same weapon. Old NEZ values must disappear until a matching calculation exists; MIN/MAX must always match the current weapon definition.
-5. Switch between single and multiple targets. Confirm the display follows the game's aggregate result.
-6. Compare nominal values with weapon definitions. Record differences from buying-menu presentation rather than assuming those displays use the same range definition.
-7. Check supported seeker types for configured arming delay; unsupported types should show N/A. The delay must not be presented as a countdown.
-8. Check guns, bombs, and unsupported weapons for unavailable values rather than fabricated NEZ estimates.
+1. Select a weapon and confirm MIN/MAX match its current definition. No NEZ or L/N marker should appear.
+2. Select and remove targets; change speed and altitude. Confirm MIN/MAX remain fixed for that weapon.
+3. Switch weapons and verify their configured limits and supported arming delays update.
+4. Open Configuration Manager (default F1), expand Weapon Range HUD, and change all toggles and sliders. Verify font size, stats offsets, and name offset apply immediately without reopening the flight.
+5. Disable all stats and confirm the name returns to its original position. Re-enable and check for drift.
+6. Test without Configuration Manager installed: config-file settings must still work.
+7. Unsupported arming schemes should show N/A; ARM is a configured delay, not a live countdown.
 
 ## Panel layout
 
-1. Confirm the single MIN/MAX/NEZ/ARM row are centered inside the original weapon border at the right screen edge. Check long values and unavailable values for clipping.
+1. Confirm the single MIN/MAX/ARM row are centered inside the original weapon border at the right screen edge. Check long values and unavailable values for clipping.
 2. Confirm weapon and countermeasure boxes retain their original sizes and positions.
 3. Confirm icons and ammunition retain their positions. The weapon name should mirror above the icon center and remain within the panel edges. Statistics should occupy the original name area below the icon. Test multiple icon aspect ratios, transparent sprite margins, and long weapon names for overlap and containment.
 4. Confirm the entire capacitor container retains its original size and position.

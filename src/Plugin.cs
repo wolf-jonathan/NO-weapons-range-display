@@ -10,23 +10,25 @@ using TMPro;
 
 namespace WeaponRangeHud
 {
-    [BepInPlugin(Id, "Weapon Range HUD", "0.2.8")]
+    [BepInPlugin(Id, "Weapon Range HUD", "0.2.9")]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Id = "com.jwolf.nuclearoption.weaponrangehud";
         internal static Plugin Instance;
         internal ConfigEntry<bool> ShowInfo, ShowRange, ShowArm;
-        internal ConfigEntry<float> OffsetX, OffsetY;
+        internal ConfigEntry<float> OffsetX, OffsetY, FontScale, NameOffsetY;
         private Harmony harmony;
 
         private void Awake()
         {
             Instance = this;
             ShowInfo = Config.Bind("HUD", "Enabled", true, "Show selected weapon statistics.");
-            ShowRange = Config.Bind("HUD", "ShowRange", true, "Show configured min/max targeting limits and live NEZ in km.");
+            ShowRange = Config.Bind("HUD", "ShowRange", true, "Show fixed MIN/MAX targeting limits from the weapon definition, in km. Applies immediately.");
             ShowArm = Config.Bind("HUD", "ShowArmDelay", true, "Show configured arming delay, not a live countdown.");
-            OffsetX = Config.Bind("Layout", "OffsetX", 0f, "Horizontal adjustment from the weapon panel center.");
-            OffsetY = Config.Bind("Layout", "OffsetY", 0f, "Upward adjustment within the weapon box; clamped to available space.");
+            OffsetX = Config.Bind("Layout", "OffsetX", 0f, new ConfigDescription("Horizontal stats offset in HUD units. Applies immediately; constrained to the weapon box.", new AcceptableValueRange<float>(-50f, 50f)));
+            OffsetY = Config.Bind("Layout", "OffsetY", 0f, new ConfigDescription("Upward stats offset in HUD units. Applies immediately; constrained to available space.", new AcceptableValueRange<float>(0f, 50f)));
+            FontScale = Config.Bind("Layout", "FontScale", 0.95f, new ConfigDescription("Stats font size relative to the weapon name. Auto-shrinks if needed to fit. Applies immediately.", new AcceptableValueRange<float>(0.3f, 1f)));
+            NameOffsetY = Config.Bind("Layout", "NameOffsetY", 0f, new ConfigDescription("Additional weapon-name vertical offset in HUD units; positive moves up. Applies immediately.", new AcceptableValueRange<float>(-20f, 20f)));
             harmony = new Harmony(Id);
             try
             {
@@ -41,7 +43,6 @@ namespace WeaponRangeHud
 
         private void OnDestroy()
         {
-            LiveRanges.Clear();
             harmony?.UnpatchSelf();
             foreach (var overlay in Resources.FindObjectsOfTypeAll<WeaponOverlay>())
                 Destroy(overlay);
@@ -128,13 +129,13 @@ namespace WeaponRangeHud
             }
             label.font = source.font;
             label.fontSharedMaterial = source.fontSharedMaterial;
-            label.fontSize = source.fontSize * 0.95f;
-            label.fontSizeMax = source.fontSize * 0.95f;
+            label.fontSize = source.fontSize * plugin.FontScale.Value;
+            label.fontSizeMax = source.fontSize * plugin.FontScale.Value;
             label.fontSizeMin = 1f;
             label.fontStyle = source.fontStyle;
             label.color = source.color;
-            layout.Apply(label.rectTransform, 1, plugin.OffsetX.Value, plugin.OffsetY.Value);
-            string text = (plugin.ShowRange.Value ? RangeText(station, info) : "")
+            layout.Apply(label.rectTransform, 1, plugin.OffsetX.Value, plugin.OffsetY.Value, plugin.NameOffsetY.Value);
+            string text = (plugin.ShowRange.Value ? RangeText(info) : "")
                 + (plugin.ShowRange.Value && plugin.ShowArm.Value ? "  " : "")
                 + (plugin.ShowArm.Value ? "ARM " + arm : "");
             if (label.text != text) label.text = text;
@@ -152,12 +153,11 @@ namespace WeaponRangeHud
             => Valid(meters) && (meters > 0 || (allowZero && meters == 0))
                 ? (meters / 1000f).ToString("0.##", CultureInfo.InvariantCulture) : "--";
 
-        private static string RangeText(WeaponStation station, WeaponInfo info)
+        private static string RangeText(WeaponInfo info)
         {
             // Read current definitions even while the same weapon remains selected.
-            string nez = LiveRanges.TryGetNez(station, out float noEscape) ? Distance(noEscape, true) : "--";
             return "MIN " + Distance(info.targetRequirements.minRange, true)
-                + "  MAX " + Distance(info.targetRequirements.maxRange) + "  NEZ " + nez + " km";
+                + "  MAX " + Distance(info.targetRequirements.maxRange) + " km";
         }
 
         private static string ReadArmDelay(WeaponInfo info)
