@@ -2,6 +2,7 @@ using System;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace WeaponRangeHud
 {
@@ -10,6 +11,7 @@ namespace WeaponRangeHud
     {
         internal RectTransform Weapon { get; }
         private readonly TMP_Text name;
+        private readonly Image icon;
         private Vector2 originalPosition;
         private bool moved;
 
@@ -17,7 +19,8 @@ namespace WeaponRangeHud
         {
             Weapon = ((GameObject)AccessTools.Field(typeof(WeaponStatus), "weaponPanel").GetValue(status)).GetComponent<RectTransform>();
             name = source;
-            if (!Weapon || !name || !name.transform.IsChildOf(Weapon))
+            icon = (Image)AccessTools.Field(typeof(WeaponStatus), "weaponImage").GetValue(status);
+            if (!Weapon || !name || !icon || !name.transform.IsChildOf(Weapon))
                 throw new InvalidOperationException("Weapon HUD layout: weapon name is outside the weapon panel.");
         }
 
@@ -31,16 +34,29 @@ namespace WeaponRangeHud
             float padding = name.fontSize * 0.12f;
             name.rectTransform.anchoredPosition = originalPosition;
             name.ForceMeshUpdate();
-            float nameTop = Weapon.InverseTransformPoint(name.transform.TransformPoint(name.textBounds.max)).y;
-            float rise = Mathf.Min(name.fontSize * 0.9f, Mathf.Max(0, Weapon.rect.yMax - nameTop - padding));
-            var shift = Weapon.TransformVector(new Vector3(0, rise, 0));
+            var originalName = InPanel(name.transform, name.textBounds.min, name.textBounds.max);
+            var iconRect = icon.GetPixelAdjustedRect();
+            var sprite = icon.overrideSprite ? icon.overrideSprite : icon.sprite;
+            // Match Image's aspect-preserving sprite rectangle, not an oversized
+            // container that may extend behind the original weapon name.
+            if (icon.preserveAspect && sprite && sprite.rect.width > 0 && sprite.rect.height > 0)
+            {
+                float aspect = sprite.rect.width / sprite.rect.height;
+                var oldSize = iconRect.size;
+                if (iconRect.width / iconRect.height > aspect) iconRect.width = iconRect.height * aspect;
+                else iconRect.height = iconRect.width / aspect;
+                iconRect.position += Vector2.Scale(oldSize - iconRect.size, icon.rectTransform.pivot);
+            }
+            var iconBounds = InPanel(icon.transform, iconRect.min, iconRect.max);
+            float gap = Mathf.Max(0, iconBounds.min.y - originalName.max.y);
+            float newNameBottom = iconBounds.max.y + gap;
+            var shift = Weapon.TransformVector(new Vector3(iconBounds.center.x - originalName.center.x,
+                newNameBottom - originalName.min.y, 0));
             name.rectTransform.anchoredPosition = originalPosition
                 + (Vector2)name.rectTransform.parent.InverseTransformVector(shift);
             name.ForceMeshUpdate();
-            // Use actual glyph bounds so the new readout stays below the name,
-            // rather than relying on the source text object's anchor/pivot.
-            float nameBottom = Weapon.InverseTransformPoint(name.transform.TransformPoint(name.textBounds.min)).y;
-            float available = Mathf.Max(1f, nameBottom - Weapon.rect.yMin - padding * 2);
+            // The original name area below the icon now belongs to the stats.
+            float available = Mathf.Max(1f, iconBounds.min.y - Weapon.rect.yMin - padding * 2);
             float height = Mathf.Min(available, name.fontSize * 0.8f * lines);
             float x = Mathf.Clamp(offsetX, -Weapon.rect.width * 0.1f, Weapon.rect.width * 0.1f);
             float y = Mathf.Clamp(offsetY, 0, Mathf.Max(0, available - height));
@@ -49,6 +65,15 @@ namespace WeaponRangeHud
             stats.pivot = new Vector2(0.5f, 0);
             stats.sizeDelta = new Vector2(-2 * (padding + Mathf.Abs(x)), height);
             stats.anchoredPosition = new Vector2(x, padding + y);
+        }
+
+        private Bounds InPanel(Transform source, Vector3 min, Vector3 max)
+        {
+            var bounds = new Bounds(Weapon.InverseTransformPoint(source.TransformPoint(min)), Vector3.zero);
+            bounds.Encapsulate(Weapon.InverseTransformPoint(source.TransformPoint(max)));
+            bounds.Encapsulate(Weapon.InverseTransformPoint(source.TransformPoint(new Vector3(min.x, max.y, min.z))));
+            bounds.Encapsulate(Weapon.InverseTransformPoint(source.TransformPoint(new Vector3(max.x, min.y, min.z))));
+            return bounds;
         }
 
         internal void Restore()

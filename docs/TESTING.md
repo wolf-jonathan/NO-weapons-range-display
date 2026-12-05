@@ -35,7 +35,7 @@ Build and assembly checks do not establish correct Unity rendering or serialized
 
 1. Confirm the compact MIN/MAX/NEZ row and ARM row are centered inside the original weapon border at the right screen edge. Check long values and unavailable values for clipping.
 2. Confirm weapon and countermeasure boxes retain their original sizes and positions.
-3. Confirm icons and ammunition retain their positions. The weapon name should move slightly upward, remain inside the box, and stay larger than the statistics.
+3. Confirm icons and ammunition retain their positions. The weapon name should be horizontally centered above the icon, with the same gap that originally separated it below the icon. Statistics should occupy the space below the icon. Test multiple icon aspect ratios and long weapon names for overlap and containment.
 4. Confirm the entire capacitor container retains its original size and position.
 5. Hide statistics or disable the overlay. Confirm the weapon name returns to its original position; repeat toggles to check for drift.
 6. Change resolution and HUD scale, then switch aircraft or respawn. Check all text fits without overlap, clipping, or accumulating displacement.

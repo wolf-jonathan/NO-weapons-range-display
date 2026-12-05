@@ -8,7 +8,7 @@ A BepInEx 5 mod for Nuclear Option that displays weapon range and arming informa
 - Live missile range estimates from the game's own calculations.
 - Nominal range limits when live calculations are unavailable.
 - Configured arming delay for supported weapons.
-- Compact centered statistics inside the original weapon box, below a slightly raised weapon name.
+- Weapon name centered above the icon, with compact statistics below it inside the original weapon box.
 
 The mod changes local HUD presentation. Buying menus and weapon behavior are unchanged.
 
@@ -73,7 +73,7 @@ After the first launch, locate the Weapon Range HUD configuration file in `BepIn
 
 Both layout offsets default to zero. Close the game before editing the file, or use a compatible BepInEx configuration manager.
 
-Weapon, countermeasure, and capacitor boxes retain their original sizes and positions. Only the weapon name moves slightly upward, returning when the overlay hides or unloads. Statistics use at most 60% of the weapon-name font size, shrink to fit, and occupy up to two centered lines. Offsets are clamped to keep the statistics within the box. Legacy offsets under `[HUD]` are unused.
+Weapon, countermeasure, and capacitor boxes retain their original sizes and positions. The weapon name moves above the icon, mirroring its original gap below the icon, and returns when the overlay hides or unloads. Placement follows the current icon's aspect-preserving sprite rectangle and the name's glyph bounds. Statistics occupy the original name area below the icon, use at most 60% of the weapon-name font size, shrink to fit, and occupy up to two centered lines. Offsets are clamped to keep the statistics within the box. Legacy offsets under `[HUD]` are unused.
 
 ## Build and validate
 
