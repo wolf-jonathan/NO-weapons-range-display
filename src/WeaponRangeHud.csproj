@@ -6,9 +6,13 @@
     <LangVersion>latest</LangVersion>
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
     <GamePath Condition="'$(GamePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option</GamePath>
-    <FrameworkPathOverride Condition="'$(FrameworkPathOverride)' == ''">$(UserProfile)\.nuget\packages\microsoft.netframework.referenceassemblies.net472\1.0.2\build\.NETFramework\v4.7.2</FrameworkPathOverride>
+    <FrameworkPathOverride Condition="'$(FrameworkPathOverride)' == '' and Exists('$(UserProfile)\.nuget\packages\microsoft.netframework.referenceassemblies.net472\1.0.2\build\.NETFramework\v4.7.2\mscorlib.dll')">$(UserProfile)\.nuget\packages\microsoft.netframework.referenceassemblies.net472\1.0.2\build\.NETFramework\v4.7.2</FrameworkPathOverride>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/_/src</PathMap>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(FrameworkPathOverride)' == ''" />
     <Reference Include="$(GamePath)\NuclearOption_Data\Managed\Assembly-CSharp.dll;$(GamePath)\NuclearOption_Data\Managed\UnityEngine*.dll;$(GamePath)\NuclearOption_Data\Managed\Mirage*.dll"><Private>false</Private></Reference>
     <Reference Include="$(GamePath)\BepInEx\core\BepInEx.dll"><Private>false</Private></Reference>
     <Reference Include="$(GamePath)\BepInEx\core\0Harmony.dll"><Private>false</Private></Reference>

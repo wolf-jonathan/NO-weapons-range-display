@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.2.7 — initial public preview candidate
+
+- Display MIN, MAX, NEZ, and ARM on one centered line with a uniform font size.
+- Read live missile ranges from the game's calculation and nominal limits from weapon definitions.
+- Resolve configured arming delays from supported weapon prefabs.
+- Position the weapon name above the icon while preserving original panel sizes.
+
+Known limitations are listed in the README. In-game release validation is still required.

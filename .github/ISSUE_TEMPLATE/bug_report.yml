@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a HUD or weapon-data problem
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: Include expected behavior and steps to reproduce.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Versions
+      description: Mod, Nuclear Option, and BepInEx versions.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: HUD details
+      description: Weapon, resolution, HUD scale, camera view, and other HUD mods. Attach a cropped screenshot if helpful.
+  - type: textarea
+    attributes:
+      label: Relevant log excerpts
+      description: Remove personal paths, usernames, server details, and credentials before sharing. Avoid posting entire logs.

@@ -1,0 +1,20 @@
+name: Source checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Run layout regression checks
+        run: dotnet run --project tests/LayoutChecks --configuration Release
+      - name: Check whitespace
+        run: git diff --check
+      # Full plugin builds require a local, licensed game installation.
+      # Never upload proprietary game assemblies to make hosted CI compile.
