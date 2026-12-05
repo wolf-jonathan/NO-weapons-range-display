@@ -1,0 +1,8 @@
+bin/
+obj/
+.dotnet/
+.vs/
+*.user
+*.dll
+*.pdb
+artifacts/
