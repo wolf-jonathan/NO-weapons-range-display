@@ -7,6 +7,7 @@ Build and assembly checks do not establish correct Unity rendering or serialized
 1. Run `.\scripts\build.ps1`.
 2. Run `.\scripts\verify-hud-hook.ps1` against the intended game installation.
 3. Confirm both commands pass before installing.
+4. Run `dotnet run --project tests\LayoutChecks`. This regression check covers transparent icon padding that could move the name off-panel and collapse the statistics area.
 
 ## HUD and lifecycle
 
@@ -35,7 +36,7 @@ Build and assembly checks do not establish correct Unity rendering or serialized
 
 1. Confirm the compact MIN/MAX/NEZ row and ARM row are centered inside the original weapon border at the right screen edge. Check long values and unavailable values for clipping.
 2. Confirm weapon and countermeasure boxes retain their original sizes and positions.
-3. Confirm icons and ammunition retain their positions. The weapon name should be horizontally centered above the icon, with the same gap that originally separated it below the icon. Statistics should occupy the space below the icon. Test multiple icon aspect ratios and long weapon names for overlap and containment.
+3. Confirm icons and ammunition retain their positions. The weapon name should mirror above the icon center and remain within the panel edges. Statistics should occupy the original name area below the icon. Test multiple icon aspect ratios, transparent sprite margins, and long weapon names for overlap and containment.
 4. Confirm the entire capacitor container retains its original size and position.
 5. Hide statistics or disable the overlay. Confirm the weapon name returns to its original position; repeat toggles to check for drift.
 6. Change resolution and HUD scale, then switch aircraft or respawn. Check all text fits without overlap, clipping, or accumulating displacement.

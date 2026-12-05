@@ -73,7 +73,7 @@ After the first launch, locate the Weapon Range HUD configuration file in `BepIn
 
 Both layout offsets default to zero. Close the game before editing the file, or use a compatible BepInEx configuration manager.
 
-Weapon, countermeasure, and capacitor boxes retain their original sizes and positions. The weapon name moves above the icon, mirroring its original gap below the icon, and returns when the overlay hides or unloads. Placement follows the current icon's aspect-preserving sprite rectangle and the name's glyph bounds. Statistics occupy the original name area below the icon, use at most 60% of the weapon-name font size, shrink to fit, and occupy up to two centered lines. Offsets are clamped to keep the statistics within the box. Legacy offsets under `[HUD]` are unused.
+Weapon, countermeasure, and capacitor boxes retain their original sizes and positions. The weapon name mirrors above the icon's center and returns when the overlay hides or unloads. Placement is clamped inside the panel. Using the icon center avoids relying on transparent padding at the sprite's edges. Statistics occupy the original name area below the icon, use at most 60% of the weapon-name font size, shrink to fit, and occupy up to two centered lines. Offsets are clamped to keep the statistics within the box. Legacy offsets under `[HUD]` are unused.
 
 ## Build and validate
 
@@ -94,6 +94,8 @@ dotnet build .\src\WeaponRangeHud.csproj -c Release "-p:FrameworkPathOverride=C:
 Use an existing reference-assembly directory. The build references installed game assemblies with Copy Local disabled; game DLLs must remain outside release artifacts.
 
 Run `.\scripts\verify-hud-hook.ps1` after building to verify the HUD hook and range-calculation contracts against the installed game. Follow [the in-game testing guide](docs/TESTING.md) to validate rendering and behavior.
+
+Run `dotnet run --project tests\LayoutChecks` to check layout math with padded icons, alternate pivots, and panel-edge constraints. These synthetic checks do not replace in-game rendering checks.
 
 ## Compatibility and implementation
 
