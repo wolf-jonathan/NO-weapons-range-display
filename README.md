@@ -73,7 +73,7 @@ After the first launch, locate the Weapon Range HUD configuration file in `BepIn
 
 Both layout offsets default to zero. Close the game before editing the file, or use a compatible BepInEx configuration manager.
 
-Weapon, countermeasure, and capacitor boxes retain their original sizes and positions. The weapon name mirrors above the icon's center with a small downward inset and returns when the overlay hides or unloads. Using the icon center avoids relying on transparent padding at the sprite's edges. Range statistics use the lower area beneath the icon, at most 95% of the weapon-name font size, and shrink to fit. The arming row uses 70% of the range font size to leave more room for the range readout. Offsets are clamped to keep the statistics within the box. Legacy offsets under `[HUD]` are unused.
+Weapon, countermeasure, and capacitor boxes retain their original sizes and positions. The weapon name mirrors above the icon's center with a small downward inset and returns when the overlay hides or unloads. Using the icon center avoids relying on transparent padding at the sprite's edges. Range statistics use the lower area beneath the icon, at most 95% of the weapon-name font size, and shrink to fit. MIN, MAX, NEZ, and ARM share one centered line and the same font size; the whole line shrinks together to fit. Offsets are clamped to keep the statistics within the box. Legacy offsets under `[HUD]` are unused.
 
 ## Build and validate
 

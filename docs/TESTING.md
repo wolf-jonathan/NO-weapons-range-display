@@ -34,7 +34,7 @@ Build and assembly checks do not establish correct Unity rendering or serialized
 
 ## Panel layout
 
-1. Confirm the compact MIN/MAX/NEZ row and ARM row are centered inside the original weapon border at the right screen edge. Check long values and unavailable values for clipping.
+1. Confirm the single MIN/MAX/NEZ/ARM row are centered inside the original weapon border at the right screen edge. Check long values and unavailable values for clipping.
 2. Confirm weapon and countermeasure boxes retain their original sizes and positions.
 3. Confirm icons and ammunition retain their positions. The weapon name should mirror above the icon center and remain within the panel edges. Statistics should occupy the original name area below the icon. Test multiple icon aspect ratios, transparent sprite margins, and long weapon names for overlap and containment.
 4. Confirm the entire capacitor container retains its original size and position.

@@ -10,7 +10,7 @@ using TMPro;
 
 namespace WeaponRangeHud
 {
-    [BepInPlugin(Id, "Weapon Range HUD", "0.2.6")]
+    [BepInPlugin(Id, "Weapon Range HUD", "0.2.7")]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Id = "com.jwolf.nuclearoption.weaponrangehud";
@@ -110,7 +110,7 @@ namespace WeaponRangeHud
                 go.transform.SetParent(layout.Weapon, false);
                 label = go.GetComponent<TextMeshProUGUI>();
                 label.raycastTarget = false;
-                label.richText = true;
+                label.richText = false;
                 label.enableWordWrapping = false;
                 label.overflowMode = TextOverflowModes.Truncate;
                 label.alignment = TextAlignmentOptions.Center;
@@ -133,11 +133,10 @@ namespace WeaponRangeHud
             label.fontSizeMin = 1f;
             label.fontStyle = source.fontStyle;
             label.color = source.color;
-            int lines = (plugin.ShowRange.Value ? 1 : 0) + (plugin.ShowArm.Value ? 1 : 0);
-            layout.Apply(label.rectTransform, lines, plugin.OffsetX.Value, plugin.OffsetY.Value);
+            layout.Apply(label.rectTransform, 1, plugin.OffsetX.Value, plugin.OffsetY.Value);
             string text = (plugin.ShowRange.Value ? RangeText(station, info) : "")
-                + (plugin.ShowRange.Value && plugin.ShowArm.Value ? "\n" : "")
-                + (plugin.ShowArm.Value ? "<size=70%>ARM " + arm + "</size>" : "");
+                + (plugin.ShowRange.Value && plugin.ShowArm.Value ? "  " : "")
+                + (plugin.ShowArm.Value ? "ARM " + arm : "");
             if (label.text != text) label.text = text;
             label.enabled = true;
             if (!reported)
