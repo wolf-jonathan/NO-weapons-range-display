@@ -10,7 +10,7 @@ using TMPro;
 
 namespace WeaponRangeHud
 {
-    [BepInPlugin(Id, "Weapon Range HUD", "0.2.1")]
+    [BepInPlugin(Id, "Weapon Range HUD", "0.2.2")]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Id = "com.jwolf.nuclearoption.weaponrangehud";
@@ -26,7 +26,7 @@ namespace WeaponRangeHud
             ShowRange = Config.Bind("HUD", "ShowRange", true, "Show min/max range and NEZ in km; use the game's live calculation when available.");
             ShowArm = Config.Bind("HUD", "ShowArmDelay", true, "Show configured arming delay, not a live countdown.");
             OffsetX = Config.Bind("Layout", "OffsetX", 0f, "Horizontal adjustment from the weapon panel center.");
-            OffsetY = Config.Bind("Layout", "OffsetY", 0f, "Vertical adjustment within the added stats area.");
+            OffsetY = Config.Bind("Layout", "OffsetY", 0f, "Upward adjustment within the weapon box; clamped to available space.");
             harmony = new Harmony(Id);
             try
             {
@@ -104,7 +104,7 @@ namespace WeaponRangeHud
 
             if (!label)
             {
-                layout = new HudPanelLayout(indicator);
+                layout = new HudPanelLayout(indicator, source);
                 // Create only a text object; never clone HUD scripts or event handlers.
                 var go = new GameObject("WeaponRangeHud.Stats", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
                 go.transform.SetParent(layout.Weapon, false);
@@ -113,7 +113,7 @@ namespace WeaponRangeHud
                 label.richText = false;
                 label.enableWordWrapping = false;
                 label.overflowMode = TextOverflowModes.Truncate;
-                label.alignment = TextAlignmentOptions.Top;
+                label.alignment = TextAlignmentOptions.Center;
                 label.enableAutoSizing = true;
                 var rect = label.rectTransform;
                 rect.anchorMin = new Vector2(0, 1);
@@ -128,20 +128,16 @@ namespace WeaponRangeHud
             }
             label.font = source.font;
             label.fontSharedMaterial = source.fontSharedMaterial;
-            label.fontSize = source.fontSize;
-            label.fontSizeMax = source.fontSize;
-            label.fontSizeMin = source.fontSize * 0.6f;
+            label.fontSize = source.fontSize * 0.6f;
+            label.fontSizeMax = source.fontSize * 0.6f;
+            label.fontSizeMin = 1f;
             label.fontStyle = source.fontStyle;
             label.color = source.color;
-            int lines = (plugin.ShowRange.Value ? 2 : 0) + (plugin.ShowArm.Value ? 1 : 0);
-            float padding = source.fontSize * 0.3f;
-            float height = source.fontSize * 1.5f * lines + padding * 2;
-            layout.Apply(height, label.rectTransform);
-            label.rectTransform.sizeDelta = new Vector2(-padding * 2, height - padding * 2);
-            label.rectTransform.anchoredPosition = new Vector2(plugin.OffsetX.Value, -layout.OriginalHeight - padding + plugin.OffsetY.Value);
+            int lines = (plugin.ShowRange.Value ? 1 : 0) + (plugin.ShowArm.Value ? 1 : 0);
+            layout.Apply(label.rectTransform, lines, plugin.OffsetX.Value, plugin.OffsetY.Value);
             string text = (plugin.ShowRange.Value ? RangeText(station, info) : "")
                 + (plugin.ShowRange.Value && plugin.ShowArm.Value ? "\n" : "")
-                + (plugin.ShowArm.Value ? "ARM DELAY " + arm : "");
+                + (plugin.ShowArm.Value ? "ARM " + arm : "");
             if (label.text != text) label.text = text;
             label.enabled = true;
             if (!reported)
@@ -155,16 +151,16 @@ namespace WeaponRangeHud
 
         private static string Distance(float meters, bool allowZero = false)
             => Valid(meters) && (meters > 0 || (allowZero && meters == 0))
-                ? (meters / 1000f).ToString("0.##", CultureInfo.InvariantCulture) + " km" : "N/A";
+                ? (meters / 1000f).ToString("0.##", CultureInfo.InvariantCulture) : "--";
 
         private static string RangeText(WeaponStation station, WeaponInfo info)
         {
             if (LiveRanges.TryGet(station, out float min, out float max, out float nez))
                 return "MIN " + Distance(min, true) + "  MAX " + Distance(max)
-                    + "\nNEZ " + Distance(nez, true) + " (live)";
+                    + "  NEZ " + Distance(nez, true) + " km L";
             // Read current definitions even while the same weapon remains selected.
             return "MIN " + Distance(info.targetRequirements.minRange, true)
-                + "  MAX " + Distance(info.targetRequirements.maxRange) + "\nNEZ N/A (nom.)";
+                + "  MAX " + Distance(info.targetRequirements.maxRange) + "  NEZ -- km N";
         }
 
         private static string ReadArmDelay(WeaponInfo info)
@@ -189,7 +185,7 @@ namespace WeaponRangeHud
                     && !(component is BallisticMissileGuidance)) continue;
                 var field = AccessTools.Field(type, "armDelay");
                 if (field?.GetValue(component) is float delay && Valid(delay) && delay >= 0)
-                    return delay.ToString("0.##", CultureInfo.InvariantCulture) + " s*";
+                    return delay.ToString("0.##", CultureInfo.InvariantCulture) + "s*";
             }
             return "N/A";
         }

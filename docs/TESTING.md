@@ -22,8 +22,8 @@ Build and assembly checks do not establish correct Unity rendering or serialized
 
 ## Range and arming data
 
-1. Select a missile with ammunition but no target. Expect nominal MIN/MAX and NEZ N/A.
-2. Select a known target. After the next range calculation, expect `(live)` beside NEZ. Compare values with the game's missile range ladder.
+1. Select a missile with ammunition but no target. Expect nominal MIN/MAX, NEZ `--`, and the `N` marker.
+2. Select a known target. After the next range calculation, expect the `L` marker. Compare values with the game's missile range ladder.
 3. Change launch speed, altitude, and target conditions. Confirm MAX/NEZ follow subsequent game calculations.
 4. Remove targets, exhaust ammunition, or switch stations, including stations using the same weapon. Old live values must give way to nominal values until a matching calculation exists.
 5. Switch between single and multiple targets. Confirm the display follows the game's aggregate result.
@@ -33,12 +33,12 @@ Build and assembly checks do not establish correct Unity rendering or serialized
 
 ## Panel layout
 
-1. Confirm MIN/MAX, NEZ, and ARM DELAY remain inside the weapon border at the right screen edge.
-2. Confirm weapon and countermeasure boxes extend equally and retain their top edges.
-3. Confirm existing icons, names, and ammunition retain their positions.
-4. Confirm the entire capacitor container, including its background, bar, and readout, moves below the expanded boxes with its original gap.
-5. Hide statistics or disable the overlay. Confirm panel heights follow visible rows and original geometry returns when all statistics are hidden.
-6. Change resolution and HUD scale, then switch aircraft or respawn. Check for accumulating height or displacement.
+1. Confirm the compact MIN/MAX/NEZ row and ARM row are centered inside the original weapon border at the right screen edge. Check long values and unavailable values for clipping.
+2. Confirm weapon and countermeasure boxes retain their original sizes and positions.
+3. Confirm icons and ammunition retain their positions. The weapon name should move slightly upward, remain inside the box, and stay larger than the statistics.
+4. Confirm the entire capacitor container retains its original size and position.
+5. Hide statistics or disable the overlay. Confirm the weapon name returns to its original position; repeat toggles to check for drift.
+6. Change resolution and HUD scale, then switch aircraft or respawn. Check all text fits without overlap, clipping, or accumulating displacement.
 7. If the panel hierarchy cannot be resolved, confirm a single layout error is logged and the additional display hides.
 
 ## Issue reports

@@ -8,7 +8,7 @@ A BepInEx 5 mod for Nuclear Option that displays weapon range and arming informa
 - Live missile range estimates from the game's own calculations.
 - Nominal range limits when live calculations are unavailable.
 - Configured arming delay for supported weapons.
-- Centered statistics inside an expanded weapon panel, a matching countermeasure panel, and a repositioned capacitor panel.
+- Compact centered statistics inside the original weapon box, below a slightly raised weapon name.
 
 The mod changes local HUD presentation. Buying menus and weapon behavior are unchanged.
 
@@ -46,14 +46,14 @@ Launch through Steam and enter a flight. Check `BepInEx\LogOutput.log` for the p
 | MIN | Minimum targeting range from the current weapon definition or active missile HUD. |
 | MAX | The game's calculated maximum missile range when available; otherwise the nominal targeting limit. |
 | NEZ | The game's no-escape range estimate for current targeting conditions. |
-| ARM DELAY | Configured arming delay after spawn for a supported seeker or guidance component. |
-| N/A | A value is unavailable or unsupported. |
+| ARM | Configured arming delay after spawn for a supported seeker or guidance component. |
+| -- / N/A | A value is unavailable or unsupported. |
 
 All distances use kilometers; arming delay uses seconds.
 
-The `(live)` indicator means MAX and NEZ come from a completed game calculation using missile statistics, launch speed, launch/target altitude, target distance, and target speed. Values follow the game's update cadence. With multiple targets, the display mirrors the game's aggregate HUD result.
+The `L` indicator means MAX and NEZ come from a completed game calculation using missile statistics, launch speed, launch/target altitude, target distance, and target speed. Values follow the game's update cadence. With multiple targets, the display mirrors the game's aggregate HUD result.
 
-The `(nom.)` indicator means MIN/MAX come from the weapon's targeting requirements. NEZ remains N/A until a matching live calculation exists. Nominal range can differ from practical flight distance or buying-menu presentation.
+The `N` indicator means MIN/MAX come from the weapon's targeting requirements. NEZ remains `--` until a matching live calculation exists. Nominal range can differ from practical flight distance or buying-menu presentation. A shared `km` suffix applies to all three range numbers.
 
 Arming delay is not a countdown or a guarantee that the weapon is armed. The asterisk indicates that additional conditions, such as altitude or seeker logic, may apply.
 
@@ -69,11 +69,11 @@ After the first launch, locate the Weapon Range HUD configuration file in `BepIn
 | HUD | ShowRange | Toggle MIN/MAX/NEZ. |
 | HUD | ShowArmDelay | Toggle arming delay. |
 | Layout | OffsetX | Horizontal adjustment from the weapon-panel center. |
-| Layout | OffsetY | Vertical adjustment within the added statistics area. |
+| Layout | OffsetY | Upward adjustment inside the available statistics area. |
 
 Both layout offsets default to zero. Close the game before editing the file, or use a compatible BepInEx configuration manager.
 
-Panel expansion follows the enabled statistics and HUD font size. Original geometry returns when the overlay hides or unloads. Legacy offsets under `[HUD]` are unused.
+Weapon, countermeasure, and capacitor boxes retain their original sizes and positions. Only the weapon name moves slightly upward, returning when the overlay hides or unloads. Statistics use at most 60% of the weapon-name font size, shrink to fit, and occupy up to two centered lines. Offsets are clamped to keep the statistics within the box. Legacy offsets under `[HUD]` are unused.
 
 ## Build and validate
 
