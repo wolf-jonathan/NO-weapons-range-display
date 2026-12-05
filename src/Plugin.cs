@@ -10,7 +10,7 @@ using TMPro;
 
 namespace WeaponRangeHud
 {
-    [BepInPlugin(Id, "Weapon Range HUD", "0.2.4")]
+    [BepInPlugin(Id, "Weapon Range HUD", "0.2.5")]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Id = "com.jwolf.nuclearoption.weaponrangehud";
@@ -128,8 +128,8 @@ namespace WeaponRangeHud
             }
             label.font = source.font;
             label.fontSharedMaterial = source.fontSharedMaterial;
-            label.fontSize = source.fontSize * 0.6f;
-            label.fontSizeMax = source.fontSize * 0.6f;
+            label.fontSize = source.fontSize * 0.8f;
+            label.fontSizeMax = source.fontSize * 0.8f;
             label.fontSizeMin = 1f;
             label.fontStyle = source.fontStyle;
             label.color = source.color;

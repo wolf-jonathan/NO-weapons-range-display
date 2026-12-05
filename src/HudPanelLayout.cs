@@ -50,13 +50,17 @@ namespace WeaponRangeHud
             var iconBounds = InPanel(icon.transform, iconRect.min, iconRect.max);
             var shift = Weapon.TransformVector(new Vector3(iconBounds.center.x - originalName.center.x,
                 LayoutMath.NameShift(iconBounds.min.y, iconBounds.max.y, originalName.min.y,
-                    originalName.max.y, Weapon.rect.yMin, Weapon.rect.yMax, padding), 0));
+                    originalName.max.y, Weapon.rect.yMin, Weapon.rect.yMax, padding) - name.fontSize * 0.2f, 0));
             name.rectTransform.anchoredPosition = originalPosition
                 + (Vector2)name.rectTransform.parent.InverseTransformVector(shift);
             name.ForceMeshUpdate();
             // The original name area below the icon now belongs to the stats.
             float available = LayoutMath.StatsSpace(originalName.max.y, Weapon.rect.yMin, padding);
-            float height = Mathf.Min(available, name.fontSize * 0.8f * lines);
+            // Use the gap below the icon as well as the old name line. Increasing
+            // only fontSizeMax would still shrink both rows into the old height.
+            float limit = Mathf.Max(1f, iconBounds.center.y - name.fontSize * 0.8f - Weapon.rect.yMin - padding * 2);
+            available = Mathf.Min(limit, available + name.fontSize * 0.8f);
+            float height = Mathf.Min(available, name.fontSize * 1.05f * lines);
             float x = Mathf.Clamp(offsetX, -Weapon.rect.width * 0.1f, Weapon.rect.width * 0.1f);
             float y = Mathf.Clamp(offsetY, 0, Mathf.Max(0, available - height));
             stats.anchorMin = Vector2.zero;
