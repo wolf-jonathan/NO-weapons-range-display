@@ -13,14 +13,12 @@ namespace WeaponRangeHud
         private static readonly FieldInfo Prefab = AccessTools.Field(typeof(HUDMissileState), "prefabMissile");
         private static readonly FieldInfo Targets = AccessTools.Field(typeof(HUDWeaponState), "targetList");
         private static readonly FieldInfo ActiveState = AccessTools.Field(typeof(CombatHUD), "weaponState");
-        private static readonly FieldInfo Min = AccessTools.Field(typeof(HUDMissileState), "minRange");
-        private static readonly FieldInfo Max = AccessTools.Field(typeof(HUDMissileState), "maxRange");
         private static readonly FieldInfo Nez = AccessTools.Field(typeof(HUDMissileState), "noEscapeRange");
         private static HUDMissileState state;
         private static WeaponStation station;
         private static WeaponInfo info;
         private static readonly List<Unit> targets = new List<Unit>();
-        private static float min, max, nez;
+        private static float nez;
 
         private static void Prefix(HUDMissileState __instance, out float __state)
             => __state = (float)Timestamp.GetValue(__instance);
@@ -34,8 +32,6 @@ namespace WeaponRangeHud
             state = __instance;
             station = (WeaponStation)Station.GetValue(state);
             info = station?.WeaponInfo;
-            min = (float)Min.GetValue(state);
-            max = (float)Max.GetValue(state);
             nez = (float)Nez.GetValue(state);
             targets.AddRange((List<Unit>)Targets.GetValue(state));
         }
@@ -48,9 +44,9 @@ namespace WeaponRangeHud
             targets.Clear();
         }
 
-        internal static bool TryGet(WeaponStation selected, out float minimum, out float maximum, out float noEscape)
+        internal static bool TryGetNez(WeaponStation selected, out float noEscape)
         {
-            minimum = maximum = noEscape = 0;
+            noEscape = 0;
             var hud = SceneSingleton<CombatHUD>.i;
             if (!state || !hud || (HUDWeaponState)ActiveState.GetValue(hud) != state || station != selected
                 || selected == null || selected.Ammo <= 0 || info != selected.WeaponInfo) return false;
@@ -58,8 +54,6 @@ namespace WeaponRangeHud
             if (currentTargets == null || targets.Count == 0 || currentTargets.Count != targets.Count) return false;
             for (int i = 0; i < targets.Count; i++)
                 if (!targets[i] || currentTargets[i] != targets[i]) return false;
-            minimum = min;
-            maximum = max;
             noEscape = nez;
             return true;
         }

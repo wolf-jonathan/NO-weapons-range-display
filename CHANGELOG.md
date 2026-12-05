@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.8
+
+- Keep MAX fixed to the selected weapon's configured nominal targeting limit.
+- Remove calculated MAX and live/nominal markers. MIN also reads the current weapon definition; NEZ remains dynamic.
+
 ## 0.2.7 — initial public preview candidate
 
 - Display MIN, MAX, NEZ, and ARM on one centered line with a uniform font size.

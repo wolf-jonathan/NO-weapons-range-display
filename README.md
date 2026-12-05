@@ -5,8 +5,8 @@ A BepInEx 5 mod for Nuclear Option that displays weapon range and arming informa
 ## Features
 
 - Minimum range, maximum range, and no-escape zone (NEZ).
-- Live missile range estimates from the game's own calculations.
-- Nominal range limits when live calculations are unavailable.
+- Stable configured MIN/MAX targeting limits from weapon definitions.
+- Live NEZ estimates from the game's own calculation.
 - Configured arming delay for supported weapons.
 - Weapon name centered above the icon, with compact statistics below it inside the original weapon box.
 
@@ -19,7 +19,6 @@ Target game version: **0.34.6**. See [LICENSE](LICENSE) for the MIT license.
 ## Known issues
 
 - **Weapon name can clip into or overlap the weapon icon.** Spacing varies with weapon artwork, HUD scale, and other HUD mods. The name-above-icon layout is not yet reliable for all weapons.
-- **MAX can jump when a target is selected.** The `N` nominal limit and `L` calculated reach are different measures, not interchangeable engagement guarantees. Some weapons can show a calculated reach above their nominal targeting limit.
 - The single-line readout can become small at high HUD scales or with long values. Unsupported arming schemes show N/A.
 - Multiplayer and compatibility with other HUD mods require further validation.
 
@@ -60,17 +59,17 @@ Launch through Steam and enter a flight. Check `BepInEx\LogOutput.log` for the p
 
 | Readout | Meaning |
 | --- | --- |
-| MIN | Minimum targeting range from the current weapon definition or active missile HUD. |
-| MAX | The game's calculated maximum missile range when available; otherwise the nominal targeting limit. |
+| MIN | Configured minimum targeting range from the current weapon definition. |
+| MAX | Configured nominal maximum targeting range from the current weapon definition. |
 | NEZ | The game's no-escape range estimate for current targeting conditions. |
 | ARM | Configured arming delay after spawn for a supported seeker or guidance component. |
 | -- / N/A | A value is unavailable or unsupported. |
 
 All distances use kilometers; arming delay uses seconds.
 
-The `L` indicator means MAX and NEZ come from a completed game calculation using missile statistics, launch speed, launch/target altitude, target distance, and target speed. Values follow the game's update cadence. With multiple targets, the display mirrors the game's aggregate HUD result.
+MIN/MAX stay fixed for the selected weapon as targeting and flight conditions change. They are read from current game definitions, so balance updates still appear without a hardcoded table. MAX is a nominal targeting limit, not a guaranteed usable engagement range or a physical flight-distance estimate. There is no alternate calculated MAX or L/N marker.
 
-The `N` indicator means MIN/MAX come from the weapon's targeting requirements. NEZ remains `--` until a matching live calculation exists. Nominal range can differ from practical flight distance or buying-menu presentation. A shared `km` suffix applies to all three range numbers.
+NEZ remains dynamic and uses the game's calculation for current launch and target conditions. It shows `--` until a matching calculation exists. With multiple targets, it mirrors the game's aggregate HUD result. NEZ and nominal MAX are different measures and need not agree. A shared `km` suffix applies to all three range numbers.
 
 Arming delay is not a countdown or a guarantee that the weapon is armed. The asterisk indicates that additional conditions, such as altitude or seeker logic, may apply.
 

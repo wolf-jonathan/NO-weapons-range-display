@@ -10,7 +10,7 @@ using TMPro;
 
 namespace WeaponRangeHud
 {
-    [BepInPlugin(Id, "Weapon Range HUD", "0.2.7")]
+    [BepInPlugin(Id, "Weapon Range HUD", "0.2.8")]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Id = "com.jwolf.nuclearoption.weaponrangehud";
@@ -23,7 +23,7 @@ namespace WeaponRangeHud
         {
             Instance = this;
             ShowInfo = Config.Bind("HUD", "Enabled", true, "Show selected weapon statistics.");
-            ShowRange = Config.Bind("HUD", "ShowRange", true, "Show min/max range and NEZ in km; use the game's live calculation when available.");
+            ShowRange = Config.Bind("HUD", "ShowRange", true, "Show configured min/max targeting limits and live NEZ in km.");
             ShowArm = Config.Bind("HUD", "ShowArmDelay", true, "Show configured arming delay, not a live countdown.");
             OffsetX = Config.Bind("Layout", "OffsetX", 0f, "Horizontal adjustment from the weapon panel center.");
             OffsetY = Config.Bind("Layout", "OffsetY", 0f, "Upward adjustment within the weapon box; clamped to available space.");
@@ -154,12 +154,10 @@ namespace WeaponRangeHud
 
         private static string RangeText(WeaponStation station, WeaponInfo info)
         {
-            if (LiveRanges.TryGet(station, out float min, out float max, out float nez))
-                return "MIN " + Distance(min, true) + "  MAX " + Distance(max)
-                    + "  NEZ " + Distance(nez, true) + " km L";
             // Read current definitions even while the same weapon remains selected.
+            string nez = LiveRanges.TryGetNez(station, out float noEscape) ? Distance(noEscape, true) : "--";
             return "MIN " + Distance(info.targetRequirements.minRange, true)
-                + "  MAX " + Distance(info.targetRequirements.maxRange) + "  NEZ -- km N";
+                + "  MAX " + Distance(info.targetRequirements.maxRange) + "  NEZ " + nez + " km";
         }
 
         private static string ReadArmDelay(WeaponInfo info)

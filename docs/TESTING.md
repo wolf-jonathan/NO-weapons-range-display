@@ -23,10 +23,10 @@ Build and assembly checks do not establish correct Unity rendering or serialized
 
 ## Range and arming data
 
-1. Select a missile with ammunition but no target. Expect nominal MIN/MAX, NEZ `--`, and the `N` marker.
-2. Select a known target. After the next range calculation, expect the `L` marker. Compare values with the game's missile range ladder.
-3. Change launch speed, altitude, and target conditions. Confirm MAX/NEZ follow subsequent game calculations.
-4. Remove targets, exhaust ammunition, or switch stations, including stations using the same weapon. Old live values must give way to nominal values until a matching calculation exists.
+1. Select a missile with ammunition but no target. Expect configured MIN/MAX and NEZ `--`, with no L/N marker.
+2. Select a known target. Confirm MIN/MAX remain unchanged while NEZ becomes available after the next calculation. For AIR-2 Genie, verify MAX remains the weapon definition's nominal limit rather than switching to calculated reach.
+3. Change launch speed, altitude, and target conditions. Confirm MAX stays fixed and NEZ follows subsequent game calculations.
+4. Remove targets, exhaust ammunition, or switch stations, including stations using the same weapon. Old NEZ values must disappear until a matching calculation exists; MIN/MAX must always match the current weapon definition.
 5. Switch between single and multiple targets. Confirm the display follows the game's aggregate result.
 6. Compare nominal values with weapon definitions. Record differences from buying-menu presentation rather than assuming those displays use the same range definition.
 7. Check supported seeker types for configured arming delay; unsupported types should show N/A. The delay must not be presented as a countdown.
