@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.10
+
+- Fix OffsetY being clamped to zero when text fills the original statistics area. Vertical adjustment now uses the weapon box boundaries and accepts negative offsets.
+- Omit ARM for unsupported or unavailable arming delays; hide an otherwise empty overlay and restore the weapon name.
+- Add regression coverage for vertical positioning and optional arming text.
+
 ## 0.2.9
 
 - Remove NEZ and its calculation hooks from the overlay.

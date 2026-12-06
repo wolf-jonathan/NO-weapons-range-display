@@ -64,7 +64,7 @@ namespace WeaponRangeHud
             available = Mathf.Min(limit, available + name.fontSize * 1.1f);
             float height = Mathf.Min(available, name.fontSize * 1.05f * lines);
             float x = Mathf.Clamp(offsetX, -Weapon.rect.width * 0.1f, Weapon.rect.width * 0.1f);
-            float y = Mathf.Clamp(offsetY, 0, Mathf.Max(0, available - height));
+            float y = LayoutMath.StatsOffsetY(offsetY, height, Weapon.rect.height, padding);
             stats.anchorMin = Vector2.zero;
             stats.anchorMax = Vector2.right;
             stats.pivot = new Vector2(0.5f, 0);

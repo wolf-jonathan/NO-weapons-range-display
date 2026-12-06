@@ -10,7 +10,7 @@ using TMPro;
 
 namespace WeaponRangeHud
 {
-    [BepInPlugin(Id, "Weapon Range HUD", "0.2.9")]
+    [BepInPlugin(Id, "Weapon Range HUD", "0.2.10")]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Id = "com.jwolf.nuclearoption.weaponrangehud";
@@ -26,7 +26,7 @@ namespace WeaponRangeHud
             ShowRange = Config.Bind("HUD", "ShowRange", true, "Show fixed MIN/MAX targeting limits from the weapon definition, in km. Applies immediately.");
             ShowArm = Config.Bind("HUD", "ShowArmDelay", true, "Show configured arming delay, not a live countdown.");
             OffsetX = Config.Bind("Layout", "OffsetX", 0f, new ConfigDescription("Horizontal stats offset in HUD units. Applies immediately; constrained to the weapon box.", new AcceptableValueRange<float>(-50f, 50f)));
-            OffsetY = Config.Bind("Layout", "OffsetY", 0f, new ConfigDescription("Upward stats offset in HUD units. Applies immediately; constrained to available space.", new AcceptableValueRange<float>(0f, 50f)));
+            OffsetY = Config.Bind("Layout", "OffsetY", 0f, new ConfigDescription("Vertical stats offset in HUD units; positive moves up, negative down. Applies immediately; constrained to the weapon box. Large offsets may overlap the icon.", new AcceptableValueRange<float>(-50f, 50f)));
             FontScale = Config.Bind("Layout", "FontScale", 0.95f, new ConfigDescription("Stats font size relative to the weapon name. Auto-shrinks if needed to fit. Applies immediately.", new AcceptableValueRange<float>(0.3f, 1f)));
             NameOffsetY = Config.Bind("Layout", "NameOffsetY", 0f, new ConfigDescription("Additional weapon-name vertical offset in HUD units; positive moves up. Applies immediately.", new AcceptableValueRange<float>(-20f, 20f)));
             harmony = new Harmony(Id);
@@ -99,8 +99,15 @@ namespace WeaponRangeHud
             var station = (WeaponStation)StationField.GetValue(indicator);
             var source = (TextMeshProUGUI)NameField.GetValue(indicator);
             var info = station?.WeaponInfo;
+            if (info && (lastInfo != info || Time.unscaledTime >= nextStatsRefresh))
+            {
+                lastInfo = info;
+                arm = ReadArmDelay(info);
+                nextStatsRefresh = Time.unscaledTime + 1f;
+            }
+            string text = info ? StatsText.Format(plugin.ShowRange.Value ? RangeText(info) : "", arm, plugin.ShowArm.Value) : "";
             bool visible = plugin.ShowInfo.Value && source && source.isActiveAndEnabled
-                && info && !info.hideInDisplay && (plugin.ShowRange.Value || plugin.ShowArm.Value);
+                && info && !info.hideInDisplay && text.Length > 0;
             if (!visible) { if (label) label.enabled = false; layout?.Restore(); return; }
 
             if (!label)
@@ -121,12 +128,6 @@ namespace WeaponRangeHud
                 rect.anchorMax = new Vector2(1, 1);
                 rect.pivot = new Vector2(0.5f, 1);
             }
-            if (lastInfo != info || Time.unscaledTime >= nextStatsRefresh)
-            {
-                lastInfo = info;
-                arm = ReadArmDelay(info);
-                nextStatsRefresh = Time.unscaledTime + 1f;
-            }
             label.font = source.font;
             label.fontSharedMaterial = source.fontSharedMaterial;
             label.fontSize = source.fontSize * plugin.FontScale.Value;
@@ -135,9 +136,6 @@ namespace WeaponRangeHud
             label.fontStyle = source.fontStyle;
             label.color = source.color;
             layout.Apply(label.rectTransform, 1, plugin.OffsetX.Value, plugin.OffsetY.Value, plugin.NameOffsetY.Value);
-            string text = (plugin.ShowRange.Value ? RangeText(info) : "")
-                + (plugin.ShowRange.Value && plugin.ShowArm.Value ? "  " : "")
-                + (plugin.ShowArm.Value ? "ARM " + arm : "");
             if (label.text != text) label.text = text;
             label.enabled = true;
             if (!reported)

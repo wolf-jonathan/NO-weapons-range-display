@@ -29,7 +29,8 @@ Build and assembly checks do not establish correct Unity rendering or serialized
 4. Open Configuration Manager (default F1), expand Weapon Range HUD, and change all toggles and sliders. Verify font size, stats offsets, and name offset apply immediately without reopening the flight.
 5. Disable all stats and confirm the name returns to its original position. Re-enable and check for drift.
 6. Test without Configuration Manager installed: config-file settings must still work.
-7. Unsupported arming schemes should show N/A; ARM is a configured delay, not a live countdown.
+7. Unsupported arming schemes should omit ARM entirely, including its separator. With ranges disabled, the overlay should hide and the name should return to its original position. Verify known zero-second delays remain visible. ARM is a configured delay, not a live countdown.
+8. Change OffsetY from 0 to +5 and +10 in Configuration Manager: verify immediate upward movement even when the original stats area is full. Negative values should move down until the box bottom is reached. Test both extreme values for containment, and restore 0 afterward.
 
 ## Panel layout
 

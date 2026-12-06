@@ -18,7 +18,7 @@ Target game version: **0.34.6**. See [LICENSE](LICENSE) for the MIT license.
 ## Known issues
 
 - **Weapon name can clip into or overlap the weapon icon.** Spacing varies with weapon artwork, HUD scale, and other HUD mods. The name-above-icon layout is not yet reliable for all weapons.
-- The single-line readout can become small at high HUD scales or with long values. Unsupported arming schemes show N/A.
+- The single-line readout can become small at high HUD scales or with long values. ARM is omitted for unsupported arming schemes.
 - Multiplayer and compatibility with other HUD mods require further validation.
 
 ## Requirements
@@ -61,7 +61,7 @@ Launch through Steam and enter a flight. Check `BepInEx\LogOutput.log` for the p
 | MIN | Configured minimum targeting range from the current weapon definition. |
 | MAX | Configured nominal maximum targeting range from the current weapon definition. |
 | ARM | Configured arming delay after spawn for a supported seeker or guidance component. |
-| -- / N/A | A value is unavailable or unsupported. |
+| -- | A range value is unavailable. Unsupported arming delays are omitted. |
 
 All distances use kilometers; arming delay uses seconds.
 
@@ -83,7 +83,7 @@ After the first launch, locate the Weapon Range HUD configuration file in `BepIn
 | HUD | ShowRange | Toggle MIN/MAX. |
 | HUD | ShowArmDelay | Toggle arming delay. |
 | Layout | OffsetX | Horizontal adjustment from the weapon-panel center. |
-| Layout | OffsetY | Upward adjustment inside the available statistics area. |
+| Layout | OffsetY | Vertical stats adjustment, -50 to +50 HUD units; positive moves up. Clamped to the weapon box, rather than the original statistics area. |
 | Layout | FontScale | Stats font scale, 0.3-1.0 relative to the weapon name. |
 | Layout | NameOffsetY | Additional weapon-name vertical offset, -20 to +20 HUD units. |
 
@@ -121,7 +121,7 @@ The plugin targets BepInEx 5 and .NET Framework 4.7.2. In-game placement, numeri
 
 The HUD attaches through `WeaponStatus.SetCurrentStation`. The overlay reads weapon definitions without patching missile range calculations.
 
-Supported arming-delay components include `ARHSeeker`, `SARHSeeker`, `OpticalSeeker`, `OpticalSeekerBomb`, and `BallisticMissileGuidance`. Unsupported arming schemes display N/A.
+Supported arming-delay components include `ARHSeeker`, `SARHSeeker`, `OpticalSeeker`, `OpticalSeekerBomb`, and `BallisticMissileGuidance`. Unsupported arming schemes omit ARM entirely. If ranges are also disabled, the overlay hides and the weapon name returns to its original position. A known zero-second delay is still displayed. Large stats offsets can overlap the icon; the box boundary remains the placement limit.
 
 ## Releases and contributions
 

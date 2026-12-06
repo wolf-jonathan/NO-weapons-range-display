@@ -5,5 +5,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/LayoutMath.cs" Link="LayoutMath.cs" />
+    <Compile Include="../../src/StatsText.cs" Link="StatsText.cs" />
   </ItemGroup>
 </Project>

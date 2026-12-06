@@ -21,5 +21,8 @@ namespace WeaponRangeHud
 
         internal static float StatsSpace(float nameMax, float panelMin, float padding)
             => Math.Max(1, nameMax - panelMin - padding * 2);
+
+        internal static float StatsOffsetY(float offset, float height, float panelHeight, float padding)
+            => Math.Max(-padding, Math.Min(Math.Max(-padding, panelHeight - height - padding), offset));
     }
 }
