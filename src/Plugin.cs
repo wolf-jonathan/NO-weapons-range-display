@@ -155,7 +155,7 @@ namespace WeaponRangeHud
         {
             // Read current definitions even while the same weapon remains selected.
             return "MIN " + Distance(info.targetRequirements.minRange, true)
-                + "  MAX " + Distance(info.targetRequirements.maxRange) + " km";
+                + " km  MAX " + Distance(info.targetRequirements.maxRange) + " km";
         }
 
         private static string ReadArmDelay(WeaponInfo info)
@@ -180,7 +180,7 @@ namespace WeaponRangeHud
                     && !(component is BallisticMissileGuidance)) continue;
                 var field = AccessTools.Field(type, "armDelay");
                 if (field?.GetValue(component) is float delay && Valid(delay) && delay >= 0)
-                    return delay.ToString("0.##", CultureInfo.InvariantCulture) + "s*";
+                    return delay.ToString("0.##", CultureInfo.InvariantCulture) + "s";
             }
             return "N/A";
         }

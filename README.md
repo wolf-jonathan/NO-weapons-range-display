@@ -67,9 +67,9 @@ All distances use kilometers; arming delay uses seconds.
 
 MIN/MAX stay fixed for the selected weapon as targeting and flight conditions change. They are read from current game definitions, so balance updates still appear without a hardcoded table. MAX is a nominal targeting limit, not a guaranteed usable engagement range or a physical flight-distance estimate. There is no alternate calculated MAX or L/N marker.
 
-NEZ is intentionally omitted because the game already displays it. A shared `km` suffix applies to MIN and MAX.
+NEZ is intentionally omitted because the game already displays it. MIN and MAX each have a `km` suffix.
 
-Arming delay is not a countdown or a guarantee that the weapon is armed. The asterisk indicates that additional conditions, such as altitude or seeker logic, may apply.
+Arming delay is not a countdown or a guarantee that the weapon is armed. Additional conditions, such as altitude or seeker logic, may apply.
 
 Weapon values are read from the game rather than maintained in hardcoded tables. Stat changes appear in subsequent reads or calculations. Game API changes can still require a mod update.
 
