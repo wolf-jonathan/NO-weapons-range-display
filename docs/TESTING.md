@@ -7,11 +7,11 @@ Build and assembly checks do not establish correct Unity rendering or serialized
 - Game 0.35, offline Free Flight Heartland, CI-22 Cricket, 2048×1152, 100% HUD text scale.
 - Observed symmetric top panels, live PanelsAtTop restoration without drift, and range updates when switching between the 20mm cannon, IRM-S2, and AGR-18.
 - Build, installed-assembly hook verification, and LayoutChecks passed. Inspected all 89 current WeaponInfo definitions for range coverage.
-- Other aircraft, HUD scales, visor docking, respawn/rearm, plugin unload, and multiplayer remain pending. The final tighter text-spacing adjustment also needs visual confirmation because the last test session did not reach a visible physical HUD.
+- Other aircraft, HUD scales, visor docking, respawn/rearm, plugin unload, and multiplayer remain pending. The revised range placement above the icon needs visual confirmation. Disabling NOTT Plus's forced corner panel also remains pending because the local configuration edit was rejected.
 
 ## Physical HUD (0.35)
 
-1. Set the game's Weapons and countermeasures option to HMD. Enter an offline flight and verify a single MIN/MAX/ARM line below the selected weapon's ammo.
+1. Set the game's Weapons and countermeasures option to HMD. Enter an offline flight and verify a single MIN/MAX/ARM line centered above the selected weapon icon. With NOTT Plus installed, disable its CM & Weapon Display - Vanilla UI setting and verify the old top-right panel stays hidden.
 2. With PanelsAtTop enabled, confirm the weapon icon is on the right and countermeasure icon on the left, equally spaced from HUD center and at equal heights.
 3. Toggle PanelsAtTop repeatedly and change PanelHorizontal and PanelHeight live. Confirm stock placement restores exactly, with no drift or duplicate labels.
 4. Turn HUD Enabled off and on. Check both stock positions and added text visibility restore correctly.

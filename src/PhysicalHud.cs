@@ -116,11 +116,11 @@ namespace WeaponRangeHud
     public sealed class PhysicalWeaponOverlay : MonoBehaviour
     {
         private static readonly FieldInfo NameField = AccessTools.Field(typeof(PhysicalWeaponIndicator), "weaponNameText");
-        private static readonly FieldInfo AmmoField = AccessTools.Field(typeof(PhysicalWeaponIndicator), "weaponAmmoText");
+        private static readonly FieldInfo IconField = AccessTools.Field(typeof(PhysicalWeaponIndicator), "weaponImageRenderer");
         private static readonly FieldInfo StationField = AccessTools.Field(typeof(PhysicalWeaponIndicator), "activeStation");
         private PhysicalWeaponIndicator indicator;
         private TextMeshPro source;
-        private TextMeshPro ammo;
+        private MeshRenderer icon;
         private TextMeshPro label;
         private WeaponInfo lastInfo;
         private string range = "";
@@ -135,8 +135,8 @@ namespace WeaponRangeHud
             {
                 indicator = GetComponent<PhysicalWeaponIndicator>();
                 source = (TextMeshPro)NameField.GetValue(indicator);
-                ammo = (TextMeshPro)AmmoField.GetValue(indicator);
-                if (!source) throw new InvalidOperationException("Physical weapon name text is missing.");
+                icon = (MeshRenderer)IconField.GetValue(indicator);
+                if (!source || !icon) throw new InvalidOperationException("Physical weapon text or icon is missing.");
                 Plugin.Instance.ReportOverlay("Attached weapon stats to PhysicalWeaponIndicator.");
             }
             catch (Exception ex)
@@ -187,7 +187,7 @@ namespace WeaponRangeHud
                 label.richText = false;
                 label.textWrappingMode = TextWrappingModes.NoWrap;
                 label.overflowMode = TextOverflowModes.Truncate;
-                label.alignment = TextAlignmentOptions.TopLeft;
+                label.alignment = TextAlignmentOptions.Bottom;
                 label.enableAutoSizing = true;
                 label.raycastTarget = false;
                 label.renderer.sortingLayerID = source.renderer.sortingLayerID;
@@ -204,12 +204,20 @@ namespace WeaponRangeHud
             label.fontSize = label.fontSizeMax;
             var rect = label.rectTransform;
             rect.anchorMin = rect.anchorMax = new Vector2(0, 0.5f);
-            rect.pivot = new Vector2(0, 1);
+            rect.pivot = new Vector2(0.5f, 0);
             rect.sizeDelta = new Vector2(source.rectTransform.rect.width, source.rectTransform.rect.height);
-            // Place below the native ammo line without moving the native text.
-            float ammoY = ammo ? source.transform.InverseTransformPoint(ammo.transform.position).y : -2f;
-            rect.anchoredPosition = new Vector2(plugin.OffsetX.Value * 0.1f,
-                ammoY - source.fontSize * 0.06f + plugin.OffsetY.Value * 0.1f);
+            // Project the icon bounds into the text's coordinates so the line
+            // stays centered above the artwork through scaling and docking.
+            var iconToText = source.transform.worldToLocalMatrix * icon.transform.localToWorldMatrix;
+            var bounds = icon.localBounds;
+            var center = iconToText.MultiplyPoint3x4(bounds.center);
+            var horizontalExtent = iconToText.MultiplyVector(new Vector3(bounds.extents.x, 0, 0));
+            var verticalExtent = iconToText.MultiplyVector(new Vector3(0, bounds.extents.y, 0));
+            var depthExtent = iconToText.MultiplyVector(new Vector3(0, 0, bounds.extents.z));
+            float iconTop = center.y + Mathf.Abs(horizontalExtent.y)
+                + Mathf.Abs(verticalExtent.y) + Mathf.Abs(depthExtent.y);
+            rect.anchoredPosition = new Vector2(center.x + plugin.OffsetX.Value * 0.1f,
+                iconTop + source.fontSize * 0.04f + plugin.OffsetY.Value * 0.1f);
             if (label.text != text) label.text = text;
             label.enabled = true;
             label.renderer.enabled = true;

@@ -7,7 +7,7 @@ A BepInEx 5 mod for Nuclear Option that displays weapon range and arming informa
 - Minimum and maximum targeting range.
 - Stable configured MIN/MAX targeting limits from weapon definitions.
 - Configured arming delay for supported weapons.
-- Range and arming text below the selected weapon on the physical HUD introduced in 0.35.
+- Range and arming text centered above the selected weapon icon on the physical HUD introduced in 0.35.
 - Optional symmetric top placement for the physical HUD weapon and countermeasure icons.
 - Legacy canvas HUD support, including the original name-above-icon layout.
 
@@ -93,6 +93,8 @@ After the first launch, locate the Weapon Range HUD configuration file in `BepIn
 | Layout | NameOffsetY | Additional weapon-name vertical offset, -20 to +20 HUD units. |
 
 Install the Mono/BepInEx 5 version of [BepInEx Configuration Manager](https://github.com/BepInEx/BepInEx.ConfigurationManager), press **F1** (default), and expand **Weapon Range HUD**. Toggles and sliders apply immediately; no restart is needed. Configuration Manager is optional: the same settings remain editable in the config file.
+
+With NOTT Plus, set **CM & Weapon Display - Vanilla UI - Enabled** to **false** to prevent its forced top-right panel from appearing alongside the physical HUD. Restart the game after changing its config file.
 
 Both layout offsets default to zero. Close the game before editing the file, or use a compatible BepInEx configuration manager.
 
