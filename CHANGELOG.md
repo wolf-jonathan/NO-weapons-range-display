@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+- Keep factory Reset defaults separate from migrated custom values.
+- Separate Physical HUD and Vanilla Panel configuration sections, including independent statistics offsets, font scales, and range/arming toggles.
+- Add AboveIcon and BelowInfo range placement choices for the physical HUD.
+- Migrate saved shared settings into both displays while preserving existing independent settings on later launches.
+
 ## 0.3.0
 
 - Add independent ShowVanillaPanel and ShowVanillaStats toggles so the corner panel and ranges work with NOTT Plus's MFD weapon list disabled.

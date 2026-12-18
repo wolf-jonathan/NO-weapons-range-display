@@ -2,6 +2,11 @@
 
 Build and assembly checks do not establish correct Unity rendering or serialized weapon values.
 
+## Verification recorded for 0.3.1
+
+- Build passed with zero warnings and errors. Installed DLL matches the built DLL.
+- In-game placement, independent settings, and configuration migration are left for manual testing at the user's request.
+
 ## Verification recorded for 0.3.0
 
 - Game 0.35, offline Free Flight Heartland, CI-22 Cricket, 2048×1152, 100% HUD text scale.
@@ -12,7 +17,7 @@ Build and assembly checks do not establish correct Unity rendering or serialized
 
 ## Physical HUD (0.35)
 
-1. Set the game's Weapons and countermeasures option to HMD. Enter an offline flight and verify a single MIN/MAX/ARM line centered above the selected weapon icon. Disable NOTT Plus's CM & Weapon Display feature. With ShowVanillaPanel and ShowVanillaStats enabled, verify the corner panel also shows ranges. Toggle each setting live and verify only its intended display changes. Disable this mod and verify the game's corner-panel visibility setting is restored.
+1. Set the game's Weapons and countermeasures option to HMD. Enter an offline flight and verify a single MIN/MAX/ARM line centered above the selected weapon icon. Switch Physical HUD RangePlacement between AboveIcon and BelowInfo. With zero offsets, verify placement above the icon and below the native name/ammo respectively, including repeated switches and weapon changes.
 2. With PanelsAtTop enabled, confirm the weapon icon is on the right and countermeasure icon on the left, equally spaced from HUD center and at equal heights.
 3. Toggle PanelsAtTop repeatedly and change PanelHorizontal and PanelHeight live. Confirm stock placement restores exactly, with no drift or duplicate labels.
 4. Turn HUD Enabled off and on. Check both stock positions and added text visibility restore correctly.
@@ -20,6 +25,9 @@ Build and assembly checks do not establish correct Unity rendering or serialized
 6. Change the native Weapons and countermeasures option between HMD, Corner, and None. Range text must follow the active display and hide with it.
 7. Check range values on guns, missiles, bombs, and newly available weapons. ATP-1 is configured for 1–8 km, AGR-24 Kingpin for 0.5–8 km, and PAB-80LR for 1–10 km in the inspected 0.35 assets. These are nominal targeting limits.
 8. Exercise respawn, rearm, mission reload, and plugin unload. Inspect logs for overlay failures. Repeat multiplayer checks in a permitted session.
+9. Disable NOTT Plus's CM & Weapon Display feature. With Vanilla Panel ShowPanel and ShowStats enabled, verify the corner panel shows ranges. Toggle each setting live. Disable this mod and verify native corner-panel visibility is restored.
+10. Change Physical HUD offsets, font scale, range and arming toggles. Confirm the vanilla panel is unaffected. Repeat with Vanilla Panel settings and confirm the physical HUD is unaffected.
+11. Upgrade from a config with non-default shared settings. Confirm values migrate into both sections. Save different values in each section, restart, and confirm independence and persistence. A fresh config must use standard defaults.
 
 The panel-layout checks below describe the legacy canvas display. Physical HUD text keeps native name and ammo positions.
 

@@ -10,14 +10,18 @@ using TMPro;
 
 namespace WeaponRangeHud
 {
-    [BepInPlugin(Id, "Weapon Range HUD", "0.3.0")]
+    public enum PhysicalRangePlacement { AboveIcon, BelowInfo }
+
+    [BepInPlugin(Id, "Weapon Range HUD", "0.3.1")]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Id = "com.jwolf.nuclearoption.weaponrangehud";
         internal static Plugin Instance;
-        internal ConfigEntry<bool> ShowInfo, ShowRange, ShowArm;
+        internal ConfigEntry<bool> ShowInfo, PhysicalShowRange, PhysicalShowArm, VanillaShowRange, VanillaShowArm;
         internal ConfigEntry<bool> ShowVanillaPanel, ShowVanillaStats;
-        internal ConfigEntry<float> OffsetX, OffsetY, FontScale, NameOffsetY;
+        internal ConfigEntry<float> PhysicalOffsetX, PhysicalOffsetY, PhysicalFontScale;
+        internal ConfigEntry<float> VanillaOffsetX, VanillaOffsetY, VanillaFontScale, VanillaNameOffsetY;
+        internal ConfigEntry<PhysicalRangePlacement> RangePlacement;
         internal ConfigEntry<bool> PanelsAtTop;
         internal ConfigEntry<float> PanelHorizontal, PanelHeight;
         private Harmony harmony;
@@ -25,18 +29,7 @@ namespace WeaponRangeHud
         private void Awake()
         {
             Instance = this;
-            ShowInfo = Config.Bind("HUD", "Enabled", true, "Show selected weapon statistics.");
-            ShowRange = Config.Bind("HUD", "ShowRange", true, "Show fixed MIN/MAX targeting limits from the weapon definition, in km. Applies immediately.");
-            ShowArm = Config.Bind("HUD", "ShowArmDelay", true, "Show configured arming delay, not a live countdown.");
-            ShowVanillaPanel = Config.Bind("HUD", "ShowVanillaPanel", true, "Show the vanilla top-right weapon and countermeasure panel alongside the physical HUD. Applies immediately. Disabling this mod restores the game's panel visibility setting.");
-            ShowVanillaStats = Config.Bind("HUD", "ShowVanillaStats", true, "Show range and supported arming statistics on the vanilla top-right weapon panel whenever it is visible. ShowRange and ShowArmDelay also apply. Applies immediately.");
-            PanelsAtTop = Config.Bind("Layout", "PanelsAtTop", true, "Place the physical HUD weapon and countermeasure icons symmetrically at the top. Disable to restore their stock positions. Applies immediately.");
-            PanelHorizontal = Config.Bind("Layout", "PanelHorizontal", 22f, new ConfigDescription("Distance of each top icon from the HUD center, in physical HUD units.", new AcceptableValueRange<float>(10f, 40f)));
-            PanelHeight = Config.Bind("Layout", "PanelHeight", 17f, new ConfigDescription("Height of both top icons above the HUD center, in physical HUD units.", new AcceptableValueRange<float>(5f, 30f)));
-            OffsetX = Config.Bind("Layout", "OffsetX", 0f, new ConfigDescription("Horizontal stats offset in HUD units. Applies immediately; constrained to the weapon box.", new AcceptableValueRange<float>(-50f, 50f)));
-            OffsetY = Config.Bind("Layout", "OffsetY", 0f, new ConfigDescription("Vertical stats offset in HUD units; positive moves up, negative down. Applies immediately; constrained to the weapon box. Large offsets may overlap the icon.", new AcceptableValueRange<float>(-50f, 50f)));
-            FontScale = Config.Bind("Layout", "FontScale", 0.95f, new ConfigDescription("Stats font size relative to the weapon name. Auto-shrinks if needed to fit. Applies immediately.", new AcceptableValueRange<float>(0.3f, 1f)));
-            NameOffsetY = Config.Bind("Layout", "NameOffsetY", 0f, new ConfigDescription("Additional weapon-name vertical offset in HUD units; positive moves up. Applies immediately.", new AcceptableValueRange<float>(-20f, 20f)));
+            Configure();
             harmony = new Harmony(Id);
             try
             {
@@ -44,6 +37,65 @@ namespace WeaponRangeHud
                 Logger.LogInfo("Weapon Range HUD loaded; HUD-only patch installed.");
             }
             catch (Exception ex) { Logger.LogError(ex); harmony.UnpatchSelf(); }
+        }
+
+        private void Configure()
+        {
+            bool saveOnChange = Config.SaveOnConfigSet;
+            Config.SaveOnConfigSet = false;
+            // Bind the former entries to read saved values before moving them.
+            var enabled = Config.Bind("HUD", "Enabled", true);
+            var range = Config.Bind("HUD", "ShowRange", true);
+            var arm = Config.Bind("HUD", "ShowArmDelay", true);
+            var panel = Config.Bind("HUD", "ShowVanillaPanel", true);
+            var stats = Config.Bind("HUD", "ShowVanillaStats", true);
+            var top = Config.Bind("Layout", "PanelsAtTop", true);
+            var horizontal = Config.Bind("Layout", "PanelHorizontal", 22f);
+            var height = Config.Bind("Layout", "PanelHeight", 17f);
+            var offsetX = Config.Bind("Layout", "OffsetX", 0f);
+            var offsetY = Config.Bind("Layout", "OffsetY", 0f);
+            var font = Config.Bind("Layout", "FontScale", 0.95f);
+            var nameOffset = Config.Bind("Layout", "NameOffsetY", 0f);
+
+            ShowInfo = BindMigrated("General", "Enabled", enabled.Value, true, "Enable this mod's display changes. Applies immediately.");
+            PhysicalShowRange = BindMigrated("Physical HUD", "ShowRange", range.Value, true, "Show MIN/MAX targeting limits on the physical HUD, in km.");
+            PhysicalShowArm = BindMigrated("Physical HUD", "ShowArmDelay", arm.Value, true, "Show supported configured arming delays on the physical HUD.");
+            RangePlacement = Config.Bind("Physical HUD", "RangePlacement", PhysicalRangePlacement.AboveIcon, "Place the statistics above the weapon icon or below the native weapon name and ammunition text. Applies immediately.");
+            PhysicalOffsetX = BindMigrated("Physical HUD", "OffsetX", offsetX.Value, 0f, new ConfigDescription("Horizontal statistics offset. Each setting unit is 0.1 physical HUD units.", new AcceptableValueRange<float>(-50f, 50f)));
+            PhysicalOffsetY = BindMigrated("Physical HUD", "OffsetY", offsetY.Value, 0f, new ConfigDescription("Vertical statistics offset. Positive moves up. Each setting unit is 0.1 physical HUD units.", new AcceptableValueRange<float>(-50f, 50f)));
+            PhysicalFontScale = BindMigrated("Physical HUD", "FontScale", font.Value, 0.95f, new ConfigDescription("Physical HUD statistics font size relative to the native weapon name. Auto-shrinks to fit.", new AcceptableValueRange<float>(0.3f, 1f)));
+            PanelsAtTop = BindMigrated("Physical HUD", "PanelsAtTop", top.Value, true, "Place weapon and countermeasure icons symmetrically at the top. Disable to restore stock positions.");
+            PanelHorizontal = BindMigrated("Physical HUD", "PanelHorizontal", horizontal.Value, 22f, new ConfigDescription("Distance of each top icon from the HUD center, in physical HUD units.", new AcceptableValueRange<float>(10f, 40f)));
+            PanelHeight = BindMigrated("Physical HUD", "PanelHeight", height.Value, 17f, new ConfigDescription("Height of both top icons above the HUD center, in physical HUD units.", new AcceptableValueRange<float>(5f, 30f)));
+
+            ShowVanillaPanel = BindMigrated("Vanilla Panel", "ShowPanel", panel.Value, true, "Show the vanilla top-right weapon and countermeasure panel alongside the physical HUD. Disabling this mod restores the game's visibility setting.");
+            ShowVanillaStats = BindMigrated("Vanilla Panel", "ShowStats", stats.Value, true, "Show additional statistics on the visible vanilla panel.");
+            VanillaShowRange = BindMigrated("Vanilla Panel", "ShowRange", range.Value, true, "Show MIN/MAX targeting limits on the vanilla panel, in km.");
+            VanillaShowArm = BindMigrated("Vanilla Panel", "ShowArmDelay", arm.Value, true, "Show supported configured arming delays on the vanilla panel.");
+            VanillaOffsetX = BindMigrated("Vanilla Panel", "OffsetX", offsetX.Value, 0f, new ConfigDescription("Horizontal statistics offset in canvas HUD units, constrained to the weapon box.", new AcceptableValueRange<float>(-50f, 50f)));
+            VanillaOffsetY = BindMigrated("Vanilla Panel", "OffsetY", offsetY.Value, 0f, new ConfigDescription("Vertical statistics offset in canvas HUD units. Positive moves up. Constrained to the weapon box.", new AcceptableValueRange<float>(-50f, 50f)));
+            VanillaFontScale = BindMigrated("Vanilla Panel", "FontScale", font.Value, 0.95f, new ConfigDescription("Vanilla statistics font size relative to the weapon name. Auto-shrinks to fit.", new AcceptableValueRange<float>(0.3f, 1f)));
+            VanillaNameOffsetY = BindMigrated("Vanilla Panel", "NameOffsetY", nameOffset.Value, 0f, new ConfigDescription("Additional vanilla weapon-name offset in canvas HUD units. Positive moves up.", new AcceptableValueRange<float>(-20f, 20f)));
+
+            foreach (var entry in new ConfigEntryBase[] { enabled, range, arm, panel, stats, top, horizontal, height, offsetX, offsetY, font, nameOffset })
+                Config.Remove(entry.Definition);
+            Config.SaveOnConfigSet = saveOnChange;
+            Config.Save();
+        }
+
+        private ConfigEntry<T> BindMigrated<T>(string section, string key, T previousValue, T defaultValue, string description)
+            => BindMigrated(section, key, previousValue, defaultValue, new ConfigDescription(description));
+
+        private ConfigEntry<T> BindMigrated<T>(string section, string key, T previousValue, T defaultValue, ConfigDescription description)
+        {
+            // Read the migrated or independently saved value, then bind with the
+            // factory default so Configuration Manager's Reset stays meaningful.
+            var migrated = Config.Bind(section, key, previousValue, description);
+            T savedValue = migrated.Value;
+            Config.Remove(migrated.Definition);
+            var entry = Config.Bind(section, key, defaultValue, description);
+            entry.Value = savedValue;
+            return entry;
         }
 
         internal void Report(Exception ex) => Logger.LogError(ex);
@@ -139,7 +191,7 @@ namespace WeaponRangeHud
                 range = RangeText(info);
                 nextStatsRefresh = Time.unscaledTime + 1f;
             }
-            string text = info ? StatsText.Format(plugin.ShowRange.Value ? range : "", arm, plugin.ShowArm.Value) : "";
+            string text = info ? StatsText.Format(plugin.VanillaShowRange.Value ? range : "", arm, plugin.VanillaShowArm.Value) : "";
             bool visible = plugin.ShowInfo.Value && plugin.ShowVanillaStats.Value && source && source.isActiveAndEnabled
                 && info && !info.hideInDisplay && text.Length > 0;
             if (!visible) { if (label) label.enabled = false; layout?.Restore(); return; }
@@ -164,12 +216,12 @@ namespace WeaponRangeHud
             }
             label.font = source.font;
             label.fontSharedMaterial = source.fontSharedMaterial;
-            label.fontSize = source.fontSize * plugin.FontScale.Value;
-            label.fontSizeMax = source.fontSize * plugin.FontScale.Value;
+            label.fontSize = source.fontSize * plugin.VanillaFontScale.Value;
+            label.fontSizeMax = source.fontSize * plugin.VanillaFontScale.Value;
             label.fontSizeMin = 1f;
             label.fontStyle = source.fontStyle;
             label.color = source.color;
-            layout.Apply(label.rectTransform, 1, plugin.OffsetX.Value, plugin.OffsetY.Value, plugin.NameOffsetY.Value);
+            layout.Apply(label.rectTransform, 1, plugin.VanillaOffsetX.Value, plugin.VanillaOffsetY.Value, plugin.VanillaNameOffsetY.Value);
             if (label.text != text) label.text = text;
             label.enabled = true;
             if (!reported)

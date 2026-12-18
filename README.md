@@ -81,26 +81,27 @@ After the first launch, locate the Weapon Range HUD configuration file in `BepIn
 
 | Section | Setting | Purpose |
 | --- | --- | --- |
-| HUD | Enabled | Toggle the overlay. |
-| HUD | ShowRange | Toggle MIN/MAX. |
-| HUD | ShowArmDelay | Toggle arming delay. |
-| HUD | ShowVanillaPanel | Show the vanilla top-right weapon and countermeasure panel alongside the physical HUD. Enabled by default. |
-| HUD | ShowVanillaStats | Show ranges and supported arming delays on the visible vanilla panel. Enabled by default. ShowRange and ShowArmDelay also apply. |
-| Layout | PanelsAtTop | Place physical HUD weapon and countermeasure icons at equal heights and equal distances from the center. Enabled by default. Disable to restore stock positions. |
-| Layout | PanelHorizontal | Horizontal distance of each top icon from center. Default 22 physical HUD units. |
-| Layout | PanelHeight | Height of both top icons. Default 17 physical HUD units. |
-| Layout | OffsetX | Horizontal adjustment from the weapon-panel center. |
-| Layout | OffsetY | Vertical stats adjustment, -50 to +50 HUD units; positive moves up. Clamped to the weapon box, rather than the original statistics area. |
-| Layout | FontScale | Stats font scale, 0.3-1.0 relative to the weapon name. |
-| Layout | NameOffsetY | Additional weapon-name vertical offset, -20 to +20 HUD units. |
+| General | Enabled | Enable all mod display changes. |
+| Physical HUD | ShowRange / ShowArmDelay | Toggle ranges and arming text on the new physical HUD. |
+| Physical HUD | RangePlacement | AboveIcon (default) or BelowInfo, below the native weapon name and ammunition text. |
+| Physical HUD | OffsetX / OffsetY | Adjust physical HUD statistics independently. Each setting unit is 0.1 physical HUD units. Positive Y moves up. |
+| Physical HUD | FontScale | Physical HUD statistics font scale, 0.3–1.0 relative to the native weapon name. |
+| Physical HUD | PanelsAtTop | Place weapon and countermeasure icons symmetrically at the top. Enabled by default. Disable to restore stock positions. |
+| Physical HUD | PanelHorizontal / PanelHeight | Horizontal distance from center and height of both top icons. Defaults 22 and 17 physical HUD units. |
+| Vanilla Panel | ShowPanel | Show the vanilla top-right weapon and countermeasure panel. Enabled by default. |
+| Vanilla Panel | ShowStats | Show additional statistics on the visible vanilla panel. Enabled by default. |
+| Vanilla Panel | ShowRange / ShowArmDelay | Toggle ranges and arming text on the vanilla panel. |
+| Vanilla Panel | OffsetX / OffsetY | Adjust vanilla statistics independently in canvas HUD units, constrained to the weapon box. Positive Y moves up. |
+| Vanilla Panel | FontScale | Vanilla statistics font scale, 0.3–1.0 relative to the weapon name. |
+| Vanilla Panel | NameOffsetY | Additional vanilla weapon-name offset, -20 to +20 canvas HUD units. |
 
 Install the Mono/BepInEx 5 version of [BepInEx Configuration Manager](https://github.com/BepInEx/BepInEx.ConfigurationManager), press **F1** (default), and expand **Weapon Range HUD**. Toggles and sliders apply immediately; no restart is needed. Configuration Manager is optional: the same settings remain editable in the config file.
 
-To remove NOTT Plus's cockpit MFD weapon list, disable its **CM & Weapon Display - Enabled** setting and restart the game. Weapon Range HUD's **ShowVanillaPanel** independently controls the top-right panel, including when that NOTT Plus feature is disabled. **ShowVanillaStats** controls the additional statistics on that panel. Disabling Weapon Range HUD restores the game's panel visibility setting.
+To remove NOTT Plus's cockpit MFD weapon list, disable its **CM & Weapon Display - Enabled** setting and restart the game. Weapon Range HUD's **Vanilla Panel → ShowPanel** independently controls the top-right panel, including when that NOTT Plus feature is disabled. **ShowStats** controls the additional statistics on that panel. Disabling Weapon Range HUD restores the game's panel visibility setting.
 
-Both layout offsets default to zero. Close the game before editing the file, or use a compatible BepInEx configuration manager.
+Offsets default to zero on a fresh installation. Existing shared settings migrate into both sections once, preserving their values. Each section's saved settings take precedence on subsequent launches. Close the game before editing the file, or use a compatible BepInEx configuration manager.
 
-On the physical HUD, range text follows the native weapon name, ammo, color, visibility, and HUD text scale. It sits above the weapon icon. OffsetX and OffsetY use one tenth of a physical HUD unit per setting unit. NameOffsetY applies to the legacy display only. PanelsAtTop moves visual content inside each app so native HUD/visor docking can continue. Disabling the mod or PanelsAtTop restores the original positions. The game's Weapons and countermeasures visibility option still controls the physical HUD.
+On the physical HUD, range text follows native color, visibility, and HUD text scale. RangePlacement selects above-icon or below-info placement. Offsets apply relative to that placement. PanelsAtTop moves visual content inside each app so native HUD/visor docking can continue. Disabling the mod or PanelsAtTop restores the original positions. The game's Weapons and countermeasures visibility option still controls the physical HUD.
 
 On the legacy canvas HUD, the weapon name mirrors above the icon and stats occupy the original name area. The existing offsets and box constraints still apply. Legacy offsets under `[HUD]` are unused.
 
