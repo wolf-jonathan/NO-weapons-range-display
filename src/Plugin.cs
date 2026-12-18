@@ -10,13 +10,15 @@ using TMPro;
 
 namespace WeaponRangeHud
 {
-    [BepInPlugin(Id, "Weapon Range HUD", "0.2.10")]
+    [BepInPlugin(Id, "Weapon Range HUD", "0.3.0")]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Id = "com.jwolf.nuclearoption.weaponrangehud";
         internal static Plugin Instance;
         internal ConfigEntry<bool> ShowInfo, ShowRange, ShowArm;
         internal ConfigEntry<float> OffsetX, OffsetY, FontScale, NameOffsetY;
+        internal ConfigEntry<bool> PanelsAtTop;
+        internal ConfigEntry<float> PanelHorizontal, PanelHeight;
         private Harmony harmony;
 
         private void Awake()
@@ -25,6 +27,9 @@ namespace WeaponRangeHud
             ShowInfo = Config.Bind("HUD", "Enabled", true, "Show selected weapon statistics.");
             ShowRange = Config.Bind("HUD", "ShowRange", true, "Show fixed MIN/MAX targeting limits from the weapon definition, in km. Applies immediately.");
             ShowArm = Config.Bind("HUD", "ShowArmDelay", true, "Show configured arming delay, not a live countdown.");
+            PanelsAtTop = Config.Bind("Layout", "PanelsAtTop", true, "Place the physical HUD weapon and countermeasure icons symmetrically at the top. Disable to restore their stock positions. Applies immediately.");
+            PanelHorizontal = Config.Bind("Layout", "PanelHorizontal", 22f, new ConfigDescription("Distance of each top icon from the HUD center, in physical HUD units.", new AcceptableValueRange<float>(10f, 40f)));
+            PanelHeight = Config.Bind("Layout", "PanelHeight", 17f, new ConfigDescription("Height of both top icons above the HUD center, in physical HUD units.", new AcceptableValueRange<float>(5f, 30f)));
             OffsetX = Config.Bind("Layout", "OffsetX", 0f, new ConfigDescription("Horizontal stats offset in HUD units. Applies immediately; constrained to the weapon box.", new AcceptableValueRange<float>(-50f, 50f)));
             OffsetY = Config.Bind("Layout", "OffsetY", 0f, new ConfigDescription("Vertical stats offset in HUD units; positive moves up, negative down. Applies immediately; constrained to the weapon box. Large offsets may overlap the icon.", new AcceptableValueRange<float>(-50f, 50f)));
             FontScale = Config.Bind("Layout", "FontScale", 0.95f, new ConfigDescription("Stats font size relative to the weapon name. Auto-shrinks if needed to fit. Applies immediately.", new AcceptableValueRange<float>(0.3f, 1f)));
@@ -44,6 +49,16 @@ namespace WeaponRangeHud
         private void OnDestroy()
         {
             harmony?.UnpatchSelf();
+            foreach (var panel in Resources.FindObjectsOfTypeAll<PhysicalPanelPosition>())
+            {
+                panel.Restore();
+                Destroy(panel);
+            }
+            foreach (var overlay in Resources.FindObjectsOfTypeAll<PhysicalWeaponOverlay>())
+            {
+                overlay.Hide();
+                Destroy(overlay);
+            }
             foreach (var overlay in Resources.FindObjectsOfTypeAll<WeaponOverlay>())
                 Destroy(overlay);
             Instance = null;
@@ -70,6 +85,7 @@ namespace WeaponRangeHud
         private HudPanelLayout layout;
         private WeaponInfo lastInfo;
         private string arm = "N/A";
+        private string range = "";
         private float nextStatsRefresh;
         private bool failed;
         private bool reported;
@@ -103,9 +119,10 @@ namespace WeaponRangeHud
             {
                 lastInfo = info;
                 arm = ReadArmDelay(info);
+                range = RangeText(info);
                 nextStatsRefresh = Time.unscaledTime + 1f;
             }
-            string text = info ? StatsText.Format(plugin.ShowRange.Value ? RangeText(info) : "", arm, plugin.ShowArm.Value) : "";
+            string text = info ? StatsText.Format(plugin.ShowRange.Value ? range : "", arm, plugin.ShowArm.Value) : "";
             bool visible = plugin.ShowInfo.Value && source && source.isActiveAndEnabled
                 && info && !info.hideInDisplay && text.Length > 0;
             if (!visible) { if (label) label.enabled = false; layout?.Restore(); return; }
@@ -119,7 +136,7 @@ namespace WeaponRangeHud
                 label = go.GetComponent<TextMeshProUGUI>();
                 label.raycastTarget = false;
                 label.richText = false;
-                label.enableWordWrapping = false;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
                 label.overflowMode = TextOverflowModes.Truncate;
                 label.alignment = TextAlignmentOptions.Center;
                 label.enableAutoSizing = true;
@@ -149,16 +166,16 @@ namespace WeaponRangeHud
 
         private static string Distance(float meters, bool allowZero = false)
             => Valid(meters) && (meters > 0 || (allowZero && meters == 0))
-                ? (meters / 1000f).ToString("0.##", CultureInfo.InvariantCulture) : "--";
+                ? (meters / 1000f).ToString("0.##", CultureInfo.InvariantCulture) : "N/A";
 
-        private static string RangeText(WeaponInfo info)
+        internal static string RangeText(WeaponInfo info)
         {
             // Read current definitions even while the same weapon remains selected.
             return "MIN " + Distance(info.targetRequirements.minRange, true)
                 + " km  MAX " + Distance(info.targetRequirements.maxRange) + " km";
         }
 
-        private static string ReadArmDelay(WeaponInfo info)
+        internal static string ReadArmDelay(WeaponInfo info)
         {
             if (!info.weaponPrefab) return "N/A";
             var prefab = info.weaponPrefab;

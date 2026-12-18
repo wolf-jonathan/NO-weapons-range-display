@@ -16,7 +16,37 @@ try {
         $_.ConstructorArguments[1].Value -eq 'SetCurrentStation'
     }
     if (!$hook) { throw 'FAIL: plugin does not hook the station method called by CombatHUD.' }
-    Write-Host 'PASS: plugin hook matches CombatHUD station call. Visual validation still required.'
+    foreach ($name in @('PhysicalWeaponIndicator', 'PhysicalCounterMeasureIndicator')) {
+        $fullName = "NuclearOption.PhysicalHUD.$name"
+        $type = $game.MainModule.Types | Where-Object FullName -eq $fullName
+        if (!$type -or !($type.Methods | Where-Object { $_.Name -eq 'Initialize' -and $_.Parameters.Count -eq 1 -and $_.Parameters[0].ParameterType.FullName -eq 'Aircraft' })) {
+            throw "Physical HUD initialization contract changed: $fullName"
+        }
+        $patch = $plugin.MainModule.Types.CustomAttributes | Where-Object {
+            $_.AttributeType.FullName -eq 'HarmonyLib.HarmonyPatch' -and
+            $_.ConstructorArguments.Count -eq 2 -and
+            $_.ConstructorArguments[0].Value.FullName -eq $fullName -and
+            $_.ConstructorArguments[1].Value -eq 'Initialize'
+        }
+        if (!$patch) { throw "Missing physical HUD hook: $fullName" }
+        $fields = if ($name -eq 'PhysicalWeaponIndicator') {
+            @{ weaponNameText = 'TMPro.TextMeshPro'; weaponAmmoText = 'TMPro.TextMeshPro'; activeStation = 'WeaponStation'; weaponImageRenderer = 'UnityEngine.MeshRenderer' }
+        } else {
+            @{ counterImage = 'UnityEngine.MeshRenderer' }
+        }
+        foreach ($field in $fields.Keys) {
+            if (!($type.Fields | Where-Object { $_.Name -eq $field -and $_.FieldType.FullName -eq $fields[$field] })) {
+                throw "Physical HUD field changed: $fullName.$field"
+            }
+        }
+    }
+    $requirements = $game.MainModule.Types | Where-Object Name -eq 'TargetRequirements'
+    foreach ($field in @('minRange', 'maxRange')) {
+        if (!($requirements.Fields | Where-Object { $_.Name -eq $field -and $_.FieldType.FullName -eq 'System.Single' })) {
+            throw "Weapon targeting range contract changed: $field"
+        }
+    }
+    Write-Host 'PASS: legacy and physical HUD hooks, reflected physical fields, and weapon range fields. Visual validation still required.'
 } finally {
     $plugin.Dispose()
     $game.Dispose()

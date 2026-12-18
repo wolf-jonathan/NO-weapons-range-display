@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Support the physical weapon display introduced in Nuclear Option 0.35, with range and arming text below native ammo.
+- Add optional symmetric top placement for weapon and countermeasure icons, with live height and spacing controls.
+- Preserve native panel visibility and HUD/visor docking. Restore positions when disabled or unloaded.
+- Cache range reads alongside arming information and display N/A for unavailable range limits.
+- Extend assembly verification to cover physical HUD hooks and reflected fields.
+
 ## 0.2.10
 
 - Fix OffsetY being clamped to zero when text fills the original statistics area. Vertical adjustment now uses the weapon box boundaries and accepts negative offsets.

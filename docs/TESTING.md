@@ -2,6 +2,26 @@
 
 Build and assembly checks do not establish correct Unity rendering or serialized weapon values.
 
+## Verification recorded for 0.3.0
+
+- Game 0.35, offline Free Flight Heartland, CI-22 Cricket, 2048×1152, 100% HUD text scale.
+- Observed symmetric top panels, live PanelsAtTop restoration without drift, and range updates when switching between the 20mm cannon, IRM-S2, and AGR-18.
+- Build, installed-assembly hook verification, and LayoutChecks passed. Inspected all 89 current WeaponInfo definitions for range coverage.
+- Other aircraft, HUD scales, visor docking, respawn/rearm, plugin unload, and multiplayer remain pending. The final tighter text-spacing adjustment also needs visual confirmation because the last test session did not reach a visible physical HUD.
+
+## Physical HUD (0.35)
+
+1. Set the game's Weapons and countermeasures option to HMD. Enter an offline flight and verify a single MIN/MAX/ARM line below the selected weapon's ammo.
+2. With PanelsAtTop enabled, confirm the weapon icon is on the right and countermeasure icon on the left, equally spaced from HUD center and at equal heights.
+3. Toggle PanelsAtTop repeatedly and change PanelHorizontal and PanelHeight live. Confirm stock placement restores exactly, with no drift or duplicate labels.
+4. Turn HUD Enabled off and on. Check both stock positions and added text visibility restore correctly.
+5. Change weapon and countermeasure selection, HUD scale, view, and aircraft. Look away from boresight and back to exercise HUD/visor docking.
+6. Change the native Weapons and countermeasures option between HMD, Corner, and None. Range text must follow the active display and hide with it.
+7. Check range values on guns, missiles, bombs, and newly available weapons. ATP-1 is configured for 1–8 km, AGR-24 Kingpin for 0.5–8 km, and PAB-80LR for 1–10 km in the inspected 0.35 assets. These are nominal targeting limits.
+8. Exercise respawn, rearm, mission reload, and plugin unload. Inspect logs for overlay failures. Repeat multiplayer checks in a permitted session.
+
+The panel-layout checks below describe the legacy canvas display. Physical HUD text keeps native name and ammo positions.
+
 ## Build checks
 
 1. Run `.\scripts\build.ps1`.

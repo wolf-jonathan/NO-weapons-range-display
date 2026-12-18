@@ -7,17 +7,19 @@ A BepInEx 5 mod for Nuclear Option that displays weapon range and arming informa
 - Minimum and maximum targeting range.
 - Stable configured MIN/MAX targeting limits from weapon definitions.
 - Configured arming delay for supported weapons.
-- Weapon name centered above the icon, with compact statistics below it inside the original weapon box.
+- Range and arming text below the selected weapon on the physical HUD introduced in 0.35.
+- Optional symmetric top placement for the physical HUD weapon and countermeasure icons.
+- Legacy canvas HUD support, including the original name-above-icon layout.
 
 The mod changes local HUD presentation. Buying menus and weapon behavior are unchanged.
 
 **Status: public preview candidate.** The layout has known issues; see below before installing.
 
-Target game version: **0.34.6**. See [LICENSE](LICENSE) for the MIT license.
+Target game version: **0.35**. See [LICENSE](LICENSE) for the MIT license.
 
 ## Known issues
 
-- **Weapon name can clip into or overlap the weapon icon.** Spacing varies with weapon artwork, HUD scale, and other HUD mods. The name-above-icon layout is not yet reliable for all weapons.
+- **Legacy canvas weapon names can clip into or overlap the weapon icon.** Spacing varies with weapon artwork, HUD scale, and other HUD mods. The name-above-icon layout is not yet reliable for all weapons.
 - The single-line readout can become small at high HUD scales or with long values. ARM is omitted for unsupported arming schemes.
 - Multiplayer and compatibility with other HUD mods require further validation.
 
@@ -61,7 +63,7 @@ Launch through Steam and enter a flight. Check `BepInEx\LogOutput.log` for the p
 | MIN | Configured minimum targeting range from the current weapon definition. |
 | MAX | Configured nominal maximum targeting range from the current weapon definition. |
 | ARM | Configured arming delay after spawn for a supported seeker or guidance component. |
-| -- | A range value is unavailable. Unsupported arming delays are omitted. |
+| N/A | A range value is unavailable. Unsupported arming delays are omitted. |
 
 All distances use kilometers; arming delay uses seconds.
 
@@ -82,6 +84,9 @@ After the first launch, locate the Weapon Range HUD configuration file in `BepIn
 | HUD | Enabled | Toggle the overlay. |
 | HUD | ShowRange | Toggle MIN/MAX. |
 | HUD | ShowArmDelay | Toggle arming delay. |
+| Layout | PanelsAtTop | Place physical HUD weapon and countermeasure icons at equal heights and equal distances from the center. Enabled by default. Disable to restore stock positions. |
+| Layout | PanelHorizontal | Horizontal distance of each top icon from center. Default 22 physical HUD units. |
+| Layout | PanelHeight | Height of both top icons. Default 17 physical HUD units. |
 | Layout | OffsetX | Horizontal adjustment from the weapon-panel center. |
 | Layout | OffsetY | Vertical stats adjustment, -50 to +50 HUD units; positive moves up. Clamped to the weapon box, rather than the original statistics area. |
 | Layout | FontScale | Stats font scale, 0.3-1.0 relative to the weapon name. |
@@ -91,7 +96,9 @@ Install the Mono/BepInEx 5 version of [BepInEx Configuration Manager](https://gi
 
 Both layout offsets default to zero. Close the game before editing the file, or use a compatible BepInEx configuration manager.
 
-Weapon, countermeasure, and capacitor boxes retain their original sizes and positions. The weapon name mirrors above the icon's center with a small downward inset and returns when the overlay hides or unloads. Using the icon center avoids relying on transparent padding at the sprite's edges. Range statistics use the lower area beneath the icon, 95% of the weapon-name font size by default (configurable up to 100%), and shrink to fit. MIN, MAX, and ARM share one centered line and the same font size; the whole line shrinks together to fit. Offsets are clamped to keep the statistics within the box. Legacy offsets under `[HUD]` are unused.
+On the physical HUD, range text follows the native weapon name, ammo, color, visibility, and HUD text scale. It sits below the ammo line. OffsetX and OffsetY use one tenth of a physical HUD unit per setting unit. NameOffsetY applies to the legacy display only. PanelsAtTop moves visual content inside each app so native HUD/visor docking can continue. Disabling the mod or PanelsAtTop restores the original positions. The game's Weapons and countermeasures visibility option still applies.
+
+On the legacy canvas HUD, the weapon name mirrors above the icon and stats occupy the original name area. The existing offsets and box constraints still apply. Legacy offsets under `[HUD]` are unused.
 
 ## Build and validate
 
@@ -119,7 +126,9 @@ Run `dotnet run --project tests\LayoutChecks` to check layout math with padded i
 
 The plugin targets BepInEx 5 and .NET Framework 4.7.2. In-game placement, numerical behavior, multiplayer compatibility, and interactions with other HUD mods require testing; a successful build alone does not establish compatibility.
 
-The HUD attaches through `WeaponStatus.SetCurrentStation`. The overlay reads weapon definitions without patching missile range calculations.
+The legacy HUD attaches through `WeaponStatus.SetCurrentStation`. The physical HUD attaches through `PhysicalWeaponIndicator.Initialize` and `PhysicalCounterMeasureIndicator.Initialize`. Statistics are cached for up to one second and refreshed immediately when the weapon changes. The overlay reads weapon definitions without patching missile range calculations.
+
+Weapon support is data-driven. The installed 0.35 resources contain 89 WeaponInfo definitions, including non-weapon equipment and ground/ship weapons. ATP-1, AGR-24 Kingpin, and PAB-80LR have configured targeting limits and use the same range reader. No per-weapon allowlist is required. A zero or unavailable maximum is displayed as N/A. The asset check establishes coverage of the current definitions, rather than an exhaustive list of additions since 0.34.6.
 
 Supported arming-delay components include `ARHSeeker`, `SARHSeeker`, `OpticalSeeker`, `OpticalSeekerBomb`, and `BallisticMissileGuidance`. Unsupported arming schemes omit ARM entirely. If ranges are also disabled, the overlay hides and the weapon name returns to its original position. A known zero-second delay is still displayed. Large stats offsets can overlap the icon; the box boundary remains the placement limit.
 
