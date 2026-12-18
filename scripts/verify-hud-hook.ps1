@@ -6,6 +6,22 @@ $game = [Mono.Cecil.AssemblyDefinition]::ReadAssembly("$GamePath\NuclearOption_D
 $plugin = [Mono.Cecil.AssemblyDefinition]::ReadAssembly("$repo\src\bin\Release\net472\WeaponRangeHud.dll")
 try {
     $hud = $game.MainModule.Types | Where-Object Name -eq 'CombatHUD'
+    if (!($hud.Fields | Where-Object { $_.Name -eq 'topRightPanel' -and $_.FieldType.FullName -eq 'UnityEngine.GameObject' }) -or
+        !($hud.Methods | Where-Object { $_.Name -eq 'LateUpdate' -and $_.Parameters.Count -eq 0 -and $_.ReturnType.FullName -eq 'System.Void' }) -or
+        !($hud.Methods | Where-Object { $_.Name -eq 'RefreshSettings' -and $_.IsPublic -and $_.Parameters.Count -eq 0 -and $_.ReturnType.FullName -eq 'System.Void' })) {
+        throw 'Vanilla panel visibility contract changed; inspect CombatHUD.'
+    }
+    $settings = $game.MainModule.Types | Where-Object Name -eq 'PlayerSettings'
+    if (!($settings.Fields | Where-Object { $_.Name -eq 'hudWeapons' -and $_.IsPublic -and $_.IsStatic -and $_.FieldType.FullName -eq 'System.Int32' })) {
+        throw 'Native weapon panel visibility setting changed.'
+    }
+    $panelHook = $plugin.MainModule.Types.CustomAttributes | Where-Object {
+        $_.AttributeType.FullName -eq 'HarmonyLib.HarmonyPatch' -and
+        $_.ConstructorArguments.Count -eq 2 -and
+        $_.ConstructorArguments[0].Value.FullName -eq 'CombatHUD' -and
+        $_.ConstructorArguments[1].Value -eq 'LateUpdate'
+    }
+    if (!$panelHook) { throw 'Missing vanilla panel visibility hook.' }
     $show = $hud.Methods | Where-Object Name -eq 'ShowWeaponStation'
     $call = $show.Body.Instructions | Where-Object { $_.Operand -is [Mono.Cecil.MethodReference] -and $_.Operand.FullName -eq 'System.Void WeaponStatus::SetCurrentStation(Aircraft,WeaponStation)' }
     if (!$call) { throw 'Game HUD station call changed; inspect the assembly.' }

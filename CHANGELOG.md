@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- Add independent ShowVanillaPanel and ShowVanillaStats toggles so the corner panel and ranges work with NOTT Plus's MFD weapon list disabled.
 - Support the physical weapon display introduced in Nuclear Option 0.35, with range and arming text centered above the weapon icon.
 - Add optional symmetric top placement for weapon and countermeasure icons, with live height and spacing controls.
 - Preserve native panel visibility and HUD/visor docking. Restore positions when disabled or unloaded.

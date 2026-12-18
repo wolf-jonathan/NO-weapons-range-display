@@ -16,6 +16,7 @@ namespace WeaponRangeHud
         internal const string Id = "com.jwolf.nuclearoption.weaponrangehud";
         internal static Plugin Instance;
         internal ConfigEntry<bool> ShowInfo, ShowRange, ShowArm;
+        internal ConfigEntry<bool> ShowVanillaPanel, ShowVanillaStats;
         internal ConfigEntry<float> OffsetX, OffsetY, FontScale, NameOffsetY;
         internal ConfigEntry<bool> PanelsAtTop;
         internal ConfigEntry<float> PanelHorizontal, PanelHeight;
@@ -27,6 +28,8 @@ namespace WeaponRangeHud
             ShowInfo = Config.Bind("HUD", "Enabled", true, "Show selected weapon statistics.");
             ShowRange = Config.Bind("HUD", "ShowRange", true, "Show fixed MIN/MAX targeting limits from the weapon definition, in km. Applies immediately.");
             ShowArm = Config.Bind("HUD", "ShowArmDelay", true, "Show configured arming delay, not a live countdown.");
+            ShowVanillaPanel = Config.Bind("HUD", "ShowVanillaPanel", true, "Show the vanilla top-right weapon and countermeasure panel alongside the physical HUD. Applies immediately. Disabling this mod restores the game's panel visibility setting.");
+            ShowVanillaStats = Config.Bind("HUD", "ShowVanillaStats", true, "Show range and supported arming statistics on the vanilla top-right weapon panel whenever it is visible. ShowRange and ShowArmDelay also apply. Applies immediately.");
             PanelsAtTop = Config.Bind("Layout", "PanelsAtTop", true, "Place the physical HUD weapon and countermeasure icons symmetrically at the top. Disable to restore their stock positions. Applies immediately.");
             PanelHorizontal = Config.Bind("Layout", "PanelHorizontal", 22f, new ConfigDescription("Distance of each top icon from the HUD center, in physical HUD units.", new AcceptableValueRange<float>(10f, 40f)));
             PanelHeight = Config.Bind("Layout", "PanelHeight", 17f, new ConfigDescription("Height of both top icons above the HUD center, in physical HUD units.", new AcceptableValueRange<float>(5f, 30f)));
@@ -49,6 +52,8 @@ namespace WeaponRangeHud
         private void OnDestroy()
         {
             harmony?.UnpatchSelf();
+            var hud = SceneSingleton<CombatHUD>.i;
+            if (hud) hud.RefreshSettings();
             foreach (var panel in Resources.FindObjectsOfTypeAll<PhysicalPanelPosition>())
             {
                 panel.Restore();
@@ -62,6 +67,18 @@ namespace WeaponRangeHud
             foreach (var overlay in Resources.FindObjectsOfTypeAll<WeaponOverlay>())
                 Destroy(overlay);
             Instance = null;
+        }
+    }
+
+    [HarmonyPatch(typeof(CombatHUD), "LateUpdate")]
+    internal static class VanillaPanelPatch
+    {
+        private static void Postfix(GameObject ___topRightPanel)
+        {
+            var plugin = Plugin.Instance;
+            if (plugin == null || !___topRightPanel) return;
+            bool visible = plugin.ShowInfo.Value ? plugin.ShowVanillaPanel.Value : PlayerSettings.hudWeapons == 1;
+            if (___topRightPanel.activeSelf != visible) ___topRightPanel.SetActive(visible);
         }
     }
 
@@ -123,7 +140,7 @@ namespace WeaponRangeHud
                 nextStatsRefresh = Time.unscaledTime + 1f;
             }
             string text = info ? StatsText.Format(plugin.ShowRange.Value ? range : "", arm, plugin.ShowArm.Value) : "";
-            bool visible = plugin.ShowInfo.Value && source && source.isActiveAndEnabled
+            bool visible = plugin.ShowInfo.Value && plugin.ShowVanillaStats.Value && source && source.isActiveAndEnabled
                 && info && !info.hideInDisplay && text.Length > 0;
             if (!visible) { if (label) label.enabled = false; layout?.Restore(); return; }
 
